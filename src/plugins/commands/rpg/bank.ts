@@ -1,8 +1,8 @@
 import type { Command } from '../../../types/index.js'
 import { getUserData } from '@core/events.js'
 import { moverSaldo } from '@core/economy.js'
-import { textoDeMotivo } from '@lib/ledger.js'
-import { montoDe } from '@lib/amount.js'
+import { textoDeMotivo } from '@lib/games/ledger.js'
+import { montoDe } from '@lib/games/amount.js'
 
 const command: Command = {
   name: 'depositar',
@@ -40,7 +40,7 @@ const command: Command = {
     }
 
     // De la billetera al banco o al revés: la misma operación que #pay, entre
-    // dos campos del mismo usuario, decidida por Ada/SPARK (ver lib/ledger.ts).
+    // dos campos del mismo usuario, decidida por Ada/SPARK (ver lib/games/ledger.ts).
     // `!dep all` con 0 ya no "deposita ¥0": es un monto inválido.
     const billetera = { jid: sender, campo: 'money' as const }
     const banco     = { jid: sender, campo: 'bank' as const }

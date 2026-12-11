@@ -2,7 +2,7 @@ import http              from 'node:http'
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import type { WASocket } from '@whiskeysockets/baileys'
 import { logger }        from '@core/logger.js'
-import { safeSend, broadcastSend } from '@lib/media_sender.js'
+import { safeSend, broadcastSend } from '@lib/whatsapp/media_sender.js'
 
 // ─── Config ───────────────────────────────────────────────────────────────────
 const PORT           = Number(process.env.WEBHOOK_PORT   ?? 4001)

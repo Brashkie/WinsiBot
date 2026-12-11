@@ -1,8 +1,8 @@
 import type { Command } from '../../../types/index.js'
-import { chat, type Mensaje } from '@lib/openai.js'
+import { chat, type Mensaje } from '@lib/ai/openai.js'
 import { config } from '@config'
-import { createCache, registerCache } from '@lib/cacheManager.js'
-import { chatLocal } from '@lib/localChat.js'
+import { createCache, registerCache } from '@lib/data/cacheManager.js'
+import { chatLocal } from '@lib/ai/localChat.js'
 
 // Primero la IA de esta máquina (el Qwen de Cosxamix, ver localChat.ts), sin
 // API ni clave; si no contesta, GPT-4o-mini de OpenAI, si hay clave. El

@@ -1,12 +1,12 @@
 import type { Command } from '../../../types/index.js'
 import { getUserData, patchUserData } from '@core/events.js'
-import { safeSend } from '@lib/media_sender.js'
-import { montoDe } from '@lib/amount.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
+import { montoDe } from '@lib/games/amount.js'
 import { winsiStore } from '@core/store.js'
-import { ITEMS, MIN_MINUTOS, MAX_MINUTOS, pujaMinima } from '@lib/auctionRules.js'
+import { ITEMS, MIN_MINUTOS, MAX_MINUTOS, pujaMinima } from '@lib/games/auctionRules.js'
 import {
   subastaDe, deVendedor, publicar, pujar, cancelar, describir, type Objeto,
-} from '@lib/auctions.js'
+} from '@lib/games/auctions.js'
 
 // Ver auctions.ts: una por grupo, y todo lo que está en juego queda retenido.
 

@@ -1,9 +1,9 @@
 import type { Command } from '../../../types/index.js'
-import { safeSend } from '@lib/media_sender.js'
-import { getGroupActivity } from '@lib/nativeBridge.js'
-import { miembros, esElBot, type Miembro } from '@lib/members.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
+import { getGroupActivity } from '@lib/api/nativeBridge.js'
+import { miembros, esElBot, type Miembro } from '@lib/whatsapp/members.js'
 import { winsiStore } from '@core/store.js'
-import { fechaHoraLocal, sleep } from '@lib/utils.js'
+import { fechaHoraLocal, sleep } from '@lib/util/utils.js'
 import { logger } from '@core/logger.js'
 
 // #fantasmas: los miembros que no escribieron en N días, y sacarlos si el

@@ -1,5 +1,5 @@
 import type { Command } from '../../../types/index.js'
-import { translate } from '@lib/translate.js'
+import { translate } from '@lib/ai/translate.js'
 
 const command: Command = {
   name: 'traducir',

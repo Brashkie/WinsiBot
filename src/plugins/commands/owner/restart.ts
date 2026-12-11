@@ -1,6 +1,6 @@
 import type { Command } from '../../../types/index.js'
 import { saveAll } from '@core/persistence.js'
-import { sessionClient } from '@lib/session.js'
+import { sessionClient } from '@lib/api/session.js'
 
 const command: Command = {
   name:        'restart',

@@ -14,7 +14,7 @@
 //! por eso importa que cada mensaje haga una sola llamada y no varias.
 
 use criterion::{black_box, criterion_group, criterion_main, BenchmarkId, Criterion};
-use winsibot_session_api::rate_limiter::RateLimiter;
+use winsibot_session_api::guard::rate_limiter::RateLimiter;
 
 /// Caso real: muchos senders distintos, cada uno tocando su propia entrada.
 /// Es el patrón para el que se eligió DashMap (shards independientes).

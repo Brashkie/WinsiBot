@@ -9,9 +9,9 @@
 // expiración por setTimeout) — mismo tipo de problema, misma solución.
 
 import { randomBytes, randomInt } from 'node:crypto'
-import { kv } from '@lib/kv.js'
+import { kv } from '@lib/data/kv.js'
 import { config } from '@config'
-import { esDueno } from '@lib/owner.js'
+import { esDueno } from '@lib/whatsapp/owner.js'
 
 const CODE_TTL_MS    = 5 * 60_000
 const CONFIRM_TTL_MS = 60_000
@@ -91,7 +91,7 @@ export function confirmLogin(code: string, jid: string, senderPhone: string): bo
   pendingByPhone.delete(phone)
 
   const token = randomBytes(32).toString('hex')
-  // Como el bot (lib/owner.ts): `ownerJid.includes(jid)` no reconocía a un
+  // Como el bot (lib/whatsapp/owner.ts): `ownerJid.includes(jid)` no reconocía a un
   // dueño configurado con su número suelto.
   const role: Role = esDueno(jid, `${senderPhone}@s.whatsapp.net`, config.ownerJid) ? 'owner' : 'user'
   const session: Session = { jid, role, createdAt: Date.now() }

@@ -5,7 +5,7 @@ import {
   isOnCooldown,
   isOnCooldownDaily,
 } from '@core/events.js'
-import { safeSend } from '@lib/media_sender.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
 import type { Command } from '../../../types/index.js'
 
 // Duraciones de cada comando (deben coincidir con los archivos originales).

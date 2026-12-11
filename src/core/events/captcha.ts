@@ -7,7 +7,7 @@
 //  4. Si acierta → desmuta; si falla o expira → expulsa
 
 import type { WASocket } from '@whiskeysockets/baileys'
-import { CaptchaGenerator, CaptchaVerification, type CaptchaChallenge } from '@lib/captcha.js'
+import { CaptchaGenerator, CaptchaVerification, type CaptchaChallenge } from '@lib/games/captcha.js'
 
 interface PendingCaptcha {
   challenge: CaptchaChallenge

@@ -1,6 +1,6 @@
 import type { Command } from '../../../types/index.js'
-import { safeSend } from '@lib/media_sender.js'
-import { market, fmtPrice, fmtPct, trendArrow } from '@lib/market.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
+import { market, fmtPrice, fmtPct, trendArrow } from '@lib/games/market.js'
 
 const command: Command = {
   name:        'mercado',

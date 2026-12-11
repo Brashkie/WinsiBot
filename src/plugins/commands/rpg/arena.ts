@@ -1,10 +1,10 @@
 import type { Command } from '../../../types/index.js'
 import { getUserData, patchUserData, userData } from '@core/events.js'
 import { cambiarSaldos } from '@core/economy.js'
-import { textoDeMotivo } from '@lib/ledger.js'
-import { Arena, CPU, type BattleAction, type BattleState, type NivelCpu, type PvpProfile } from '@lib/pvp.js'
-import { elegirAccion } from '@lib/arenaAI.js'
-import { ApuestasAbiertas } from '@lib/openBets.js'
+import { textoDeMotivo } from '@lib/games/ledger.js'
+import { Arena, CPU, type BattleAction, type BattleState, type NivelCpu, type PvpProfile } from '@lib/games/pvp.js'
+import { elegirAccion } from '@lib/games/arenaAI.js'
+import { ApuestasAbiertas } from '@lib/games/openBets.js'
 
 const ACTIONS = new Set<BattleAction>(['atacar', 'poderoso', 'defender', 'curar', 'ultimate'])
 

@@ -3,25 +3,22 @@
 /// Agrega en una sola respuesta: sesiones activas, stats de mensajes (24h),
 /// estado de subbots, watchdog y métricas internas de la API.
 /// Pensado para un futuro panel de control sin tener que golpear 5 endpoints.
-use axum::{extract::State, response::Json};
-use chrono::Utc;
+use crate::http::server::{extract::State, response::Json};
+use crate::util::clock::Utc;
 
 use crate::routes::AppState;
-use crate::{db, session_id};
+use crate::session::db;
+use crate::session::session_id;
 
-pub async fn analytics(State(state): State<AppState>) -> Json<serde_json::Value> {
-    // list_sessions hace std::fs::read_dir + stat por cada sesión — bloqueante,
-    // igual que en routes.rs (health/list_sessions), pero acá corría directo
-    // en el hilo async sin spawn_blocking, inconsistente con esos handlers.
+pub fn analytics(State(state): State<AppState>) -> Json<serde_json::Value> {
     let sessions_dir = state.sessions_dir.clone();
-    let sessions = tokio::task::spawn_blocking(move || session_id::list_sessions(&sessions_dir))
-        .await
-        .unwrap_or_default();
+    let sessions =
+        crate::util::background::protegido(move || session_id::list_sessions(&sessions_dir))
+            .unwrap_or_default();
 
-    // Delivery stats últimas 24h — operación bloqueante en spawn_blocking
+    // Delivery stats últimas 24h
     let db_c = state.db.clone();
-    let msg_stats = tokio::task::spawn_blocking(move || db::get_stats(&db_c, 24))
-        .await
+    let msg_stats = crate::util::background::protegido(move || db::get_stats(&db_c, 24))
         .ok()
         .and_then(|r| r.ok());
 

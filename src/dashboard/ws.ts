@@ -1,5 +1,5 @@
 // ws.ts — hub de WebSocket del dashboard, compartido por todas las
-// conexiones. Se cuelga del mismo servidor HTTP que Hono (mismo puerto,
+// conexiones. Se cuelga del mismo servidor HTTP que el panel (mismo puerto,
 // mismo origen — sin CORS). La cookie de sesión viaja sola en el handshake
 // de upgrade (es un request HTTP normal), así que se valida ahí mismo antes
 // de aceptar la conexión.

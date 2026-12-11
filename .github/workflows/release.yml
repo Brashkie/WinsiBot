@@ -43,11 +43,7 @@ jobs:
             ext: ""
             # Linker cruzado: el host es x86_64.
             #
-            # Tiene que ser `g++` y no `gcc`: ONNX Runtime es C++, y al enlazar
-            # se pide `-lstdc++`. Con solo el compilador de C el build llega
-            # hasta el final y muere en el linker con `cannot find -lstdc++`,
-            # que no dice en ningún momento que falte un paquete. `g++` arrastra
-            # a `gcc` y a la libstdc++ de ARM, así que con este alcanza.
+            # Trae el compilador de C (para SQLite y libwebp) y la libc de ARM.
             apt: g++-aarch64-linux-gnu
             linker: aarch64-linux-gnu-gcc
 
@@ -56,21 +52,16 @@ jobs:
             ext: ""
             ada: true
 
-          # Mac Intel (`x86_64-apple-darwin`) NO está, y no es un olvido.
-          #
-          # `ort-sys` corta el build con *no prebuilt binaries available for
-          # target x86_64-apple-darwin*: ONNX Runtime publica para Apple un
-          # xcframework que ya no cubre Intel. Las alternativas son compilar
-          # ONNX Runtime desde fuente en CI (decenas de minutos por release) o
-          # cargarlo dinámicamente, que rompe la premisa de "un solo archivo".
-          #
-          # Un Mac Intel instala igual: `fetch_rust.js` no encuentra binario,
-          # lo dice en una línea y compila desde fuente como siempre.
+          # Mac Intel, cruzado desde el runner de ARM. Hasta la 9.5 no se
+          # publicaba: ONNX Runtime no tiene binarios para él. Sin la parte de
+          # Ada, como los demás cruzados: el GNAT del runner compila para ARM.
+          - target: x86_64-apple-darwin
+            os: macos-latest
+            ext: ""
 
           # Termux. NO es `aarch64-unknown-linux-gnu`: Android usa la libc
           # Bionic, no glibc, y confundirlos da un binario que baja bien y no
-          # arranca. ONNX Runtime publica build para este target (con NNAPI),
-          # así que los comandos de imagen también funcionan en el teléfono.
+          # arranca.
           - target: aarch64-linux-android
             os: ubuntu-latest
             ext: ""

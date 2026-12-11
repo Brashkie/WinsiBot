@@ -1,7 +1,7 @@
 import type { Command } from '../../../types/index.js'
-import { sendCarousel, type CarouselCard } from '@lib/interactive.js'
+import { sendCarousel, type CarouselCard } from '@lib/whatsapp/interactive.js'
 import { config } from '@config'
-import axios from 'axios'
+import { web } from '@lib/util/web.js'
 
 interface TikWMStats {
   play_count?:    number
@@ -32,7 +32,7 @@ interface TikWMResponse {
 
 async function searchTikWM(query: string, count = 8): Promise<TikWMVideo[]> {
   try {
-    const res = await axios.get<TikWMResponse>(
+    const res = await web.get<TikWMResponse>(
       `https://www.tikwm.com/api/feed/search?keywords=${encodeURIComponent(query)}&count=${count}&cursor=0`,
       { timeout: 12_000, headers: { 'User-Agent': 'Mozilla/5.0' } },
     )

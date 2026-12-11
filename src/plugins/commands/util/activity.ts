@@ -1,9 +1,9 @@
 import type { Command } from '../../../types/index.js'
-import { safeSend } from '@lib/media_sender.js'
-import { getGroupActivity } from '@lib/nativeBridge.js'
-import { miembros, esElBot } from '@lib/members.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
+import { getGroupActivity } from '@lib/api/nativeBridge.js'
+import { miembros, esElBot } from '@lib/whatsapp/members.js'
 import { winsiStore } from '@core/store.js'
-import { fechaHoraLocal } from '@lib/utils.js'
+import { fechaHoraLocal } from '@lib/util/utils.js'
 
 // #actividad: quién escribe cuánto en el grupo. Sale de los mensajes que la
 // Session API ya registra para el estilo del grupo (cada mensaje de texto de

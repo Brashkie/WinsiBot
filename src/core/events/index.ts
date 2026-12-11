@@ -1,5 +1,5 @@
-import { MapConTocados } from '@lib/touchedMap.js'
-import { t, type Idioma } from '@lib/i18n.js'
+import { MapConTocados } from '@lib/data/touchedMap.js'
+import { t, type Idioma } from '@lib/util/i18n.js'
 // ─────────────────────────────────────────────────────────────────────────────
 // TIPOS
 // ─────────────────────────────────────────────────────────────────────────────
@@ -21,12 +21,12 @@ export const TIER_LABELS: Record<UserTier, string> = {
 
 // ─── Dragones (Dragon City, #pet) ─────────────────────────────────────────────
 export interface OwnedDragon {
-  id: number // referencia a DragonDef.id en @lib/dragoncity.ts
+  id: number // referencia a DragonDef.id en @lib/games/dragoncity.ts
   slug: string
   name: string // nombre personalizado (por defecto el de la especie)
   level: number
   exp: number
-  stage: 1 | 3 // nunca 0 — el huevo no es un estado guardado, ver @lib/dragoncity.ts
+  stage: 1 | 3 // nunca 0 — el huevo no es un estado guardado, ver @lib/games/dragoncity.ts
   hatchedAt: number
   lastCollect: number // última recolección de Oro pasivo
 }
@@ -43,13 +43,13 @@ export interface ItemInventory {
 
 // ─── Negocios comprados (#business/#collect) ─────────────────────────────────
 export interface OwnedBusiness {
-  id: string // referencia a BusinessDef.id en @lib/business.ts
+  id: string // referencia a BusinessDef.id en @lib/whatsapp/business.ts
   boughtAt: number
   lastCollect: number
 }
 
 // ─── Stickers guardados (#savesticker/#stickers/#delsticker) ─────────────────
-// El .webp en sí vive en disco (@lib/stickerVault.ts) — acá solo la metadata
+// El .webp en sí vive en disco (@lib/media/stickerVault.ts) — acá solo la metadata
 // liviana, para no engordar el registro del usuario con binarios.
 export interface SavedSticker {
   id: string // nombre de archivo en data/stickers/<sender>/<id>.webp
@@ -117,7 +117,7 @@ export interface UserData {
   businesses: OwnedBusiness[] // negocios comprados — #business/#collect
   oro: number // Oro (Dragon City) — se gana con los dragones, se gasta alimentándolos
   dragons: OwnedDragon[] // colección de dragones — #pet
-  health: number // 0-100 — la de ahora es saludDe(u), que suma lo regenerado (@lib/health.ts)
+  health: number // 0-100 — la de ahora es saludDe(u), que suma lo regenerado (@lib/games/health.ts)
   crime: number // puntos de criminalidad
   commandsUsed: number // total de comandos ejecutados
   // ── Estado ─────────────────────────────────────────────────────────────────
@@ -139,15 +139,15 @@ export interface UserData {
   // ── Cooldowns ──────────────────────────────────────────────────────────────
   cooldowns: Cooldowns
   // ── Avatar ─────────────────────────────────────────────────────────────────
-  avatar?: import('@lib/avatar.js').AvatarInventory
+  avatar?: import('@lib/media/avatar.js').AvatarInventory
   // ── Gift System ─────────────────────────────────────────────────────────────
-  giftInbox?: import('@lib/gift.js').GiftInventory
+  giftInbox?: import('@lib/games/gift.js').GiftInventory
   // ── PvP Arena ───────────────────────────────────────────────────────────────
-  pvp?: import('@lib/pvp.js').PvpProfile
+  pvp?: import('@lib/games/pvp.js').PvpProfile
   // ── Coding Quiz ─────────────────────────────────────────────────────────────
-  quizProfile?: import('@lib/quiz.js').QuizProfile
+  quizProfile?: import('@lib/games/quiz.js').QuizProfile
   // ── Leveling avanzado ───────────────────────────────────────────────────────
-  levelingMeta?: import('@lib/leveling.js').LevelingMeta
+  levelingMeta?: import('@lib/games/leveling.js').LevelingMeta
   // ── Stickers guardados ──────────────────────────────────────────────────────
   savedStickers?: SavedSticker[]
   // ── Forja (#forjar): el arma, de +0 a +10 — da daño en #raid ────────────────
@@ -156,11 +156,11 @@ export interface UserData {
   companero?: number
   petActividad?: { dia: string; exp: number; ultimo: number }
   /** Cuándo se hizo cada cuidado del compañero (#pet comida/agua/pasear). */
-  cuidado?: Partial<Record<import('@lib/companion.js').Cuidado, number>>
+  cuidado?: Partial<Record<import('@lib/games/companion.js').Cuidado, number>>
   /** El momento al que corresponde `health`; desde ahí se regenera (ver health.ts). */
   saludAt?: number
-  /** El idioma que eligió con #idioma; sin él, se deduce (ver @lib/i18n.ts). */
-  idioma?: import('@lib/i18n.js').Idioma
+  /** El idioma que eligió con #idioma; sin él, se deduce (ver @lib/util/i18n.ts). */
+  idioma?: import('@lib/util/i18n.js').Idioma
   // ── Stickers: pack y autor por defecto (#setmeta), y sus paquetes (#newpack) ─
   stickerMeta?: { pack: string; author: string }
   stickerPacks?: string[]
@@ -217,7 +217,7 @@ export interface GroupConfig {
   // ── Expiración ─────────────────────────────────────────────────────────────
   expired: number // timestamp (0 = sin expiración)
   // ── Idioma (#idioma grupo): el de quien no eligió y no se deduce por su número
-  idioma?: import('@lib/i18n.js').Idioma
+  idioma?: import('@lib/util/i18n.js').Idioma
 }
 
 // ─── Clan ─────────────────────────────────────────────────────────────────────
@@ -565,9 +565,9 @@ export function fmtCooldown(ms: number): string {
 // ─────────────────────────────────────────────────────────────────────────────
 
 // Reexportado desde jid_utils.ts — antes había dos implementaciones
-// independientes acá y en @lib/jid_utils.js con riesgo real de que
+// independientes acá y en @lib/whatsapp/jid_utils.js con riesgo real de que
 // divergieran; esta queda como la única fuente de verdad.
-export { getNumber } from '@lib/jid_utils.js'
+export { getNumber } from '@lib/whatsapp/jid_utils.js'
 
 /** EXP necesaria para pasar al siguiente nivel — crece con el nivel pero no explota.
  *  Antes era 100 * 1.5^nivel: pasado el nivel ~22 se volvía matemáticamente

@@ -20,7 +20,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { logger } from './logger.js'
-import { sessionClient } from '@lib/session.js'
+import { sessionClient } from '@lib/api/session.js'
 
 // Acumulado desde el último volcado. Se resetea al volcar, así que lo que vive
 // acá es siempre un delta pequeño.

@@ -5,13 +5,13 @@ import { config } from '@config'
 import { logger } from './logger.js'
 import { registerSemaphore, shouldShed, priorityOf, loadLevel } from './loadShedding.js'
 import { color, themes } from 'ansimax'
-import { anchoTerminal, anchoTexto, cortar } from '@lib/terminal.js'
+import { anchoTerminal, anchoTexto, cortar } from '@lib/util/terminal.js'
 import type { BotContext } from '../types/index.js'
 import { handleNotFound } from '@plugins/commands/general/notfound.js'
-import { analyzeIntent, learnConversation, getAIContext, ingerirMensaje } from '@lib/nativeBridge.js'
-import { hepein } from '@lib/hepein.js'
-import { conocer, jidParaLog, textoParaLog } from '@lib/phoneGuard.js'
-import { safeSend } from '@lib/media_sender.js'
+import { analyzeIntent, learnConversation, getAIContext, ingerirMensaje } from '@lib/api/nativeBridge.js'
+import { hepein } from '@lib/whatsapp/hepein.js'
+import { conocer, jidParaLog, textoParaLog } from '@lib/whatsapp/phoneGuard.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
 import {
   addXP,
   checkSpam,
@@ -30,15 +30,15 @@ import { handleDrawGuessMessage, handleQuizMessage } from '@core/events/gameHand
 import { handleTransferConfirm } from '@plugins/commands/rpg/transfer.js'
 import { getGroupParticipants } from '@core/groupCache.js'
 import { winsiSocket } from '@core/socket.js'
-import { getNumber } from '@lib/jid_utils.js'
-import { esDueno, esLaCuentaDelBot } from '@lib/owner.js'
-import { nombraAlBot } from '@lib/aiTrigger.js'
-import { AvisoAlUsuario } from '@lib/userNotice.js'
-import { LimitePorRemitente } from '@lib/senderRate.js'
+import { getNumber } from '@lib/whatsapp/jid_utils.js'
+import { esDueno, esLaCuentaDelBot } from '@lib/whatsapp/owner.js'
+import { nombraAlBot } from '@lib/ai/aiTrigger.js'
+import { AvisoAlUsuario } from '@lib/whatsapp/userNotice.js'
+import { LimitePorRemitente } from '@lib/whatsapp/senderRate.js'
 import { acreditar, cambiarSaldos } from '@core/economy.js'
 
-import { numeroDe } from '@lib/members.js'
-import { idiomaDe, t } from '@lib/i18n.js'
+import { numeroDe } from '@lib/whatsapp/members.js'
+import { idiomaDe, t } from '@lib/util/i18n.js'
 
 const limitePorRemitente = new LimitePorRemitente()
 
@@ -189,7 +189,7 @@ function buildBaseContext(
     : (msg.key.remoteJid  ?? '')
   const text    = extractText(msg).trim()
 
-  // Solo contra teléfonos, nunca los dígitos de un @lid (ver lib/owner.ts);
+  // Solo contra teléfonos, nunca los dígitos de un @lid (ver lib/whatsapp/owner.ts);
   // y la propia cuenta del bot, escribiendo desde su teléfono, también.
   const isOwner = esDueno(sender, getOwnerCandidateId(msg, isGroup), config.ownerJid) ||
     esLaCuentaDelBot(sender, sock.user?.id ?? '', (sock.user as { lid?: string } | undefined)?.lid ?? '')
@@ -269,7 +269,7 @@ async function resolveGroupRoles(
 
     // El teléfono del remitente, si el grupo lo da: en grupos con @lid es lo
     // único que dice quién es el dueño cuando el mensaje no trae
-    // participantPn (ver lib/owner.ts). Lo pone el servidor de WhatsApp en la
+    // participantPn (ver lib/whatsapp/owner.ts). Lo pone el servidor de WhatsApp en la
     // lista de participantes (`phone_number`), no quien manda el mensaje.
     const tel = senderP?.jid
     return {
@@ -310,7 +310,7 @@ function resolveAIModel(text: string): string | undefined {
 
 function isAITrigger(text: string, botName: string): boolean {
   if (text.toLowerCase().trim().split(/\s+/).some(w => AI_TRIGGER_WORDS.has(w))) return true
-  // Como palabra suelta y no "en cualquier parte" (ver lib/aiTrigger.ts).
+  // Como palabra suelta y no "en cualquier parte" (ver lib/ai/aiTrigger.ts).
   return nombraAlBot(text, [botName])
 }
 
@@ -376,8 +376,8 @@ async function handleAIResponse(
     const history   = aiContext?.history ?? []
 
     // Si pregunta cómo hacer algo con el bot, los comandos que sirven, del
-    // registro real (ver lib/commandHelp.ts). En una charla normal no se busca.
-    const { ayudaDeComandos } = await import('@lib/commandHelp.js')
+    // registro real (ver lib/util/commandHelp.ts). En una charla normal no se busca.
+    const { ayudaDeComandos } = await import('@lib/util/commandHelp.js')
     const comandos = await ayudaDeComandos(
       ctx.text, ctx.lang, config.prefix[0] ?? '#',
       () => new Set(commandRegistry.values()),
@@ -501,11 +501,11 @@ export async function handleMessage(msg: WAMessage, sock: WASocket): Promise<voi
     const isGroupEarly  = jidEarly.endsWith('@g.us')
     const chat          = isGroupEarly ? 'Grupo' : 'Privado'
     const yo            = msg.key.fromMe ? 'fromMe' : 'entrante'
-    // El número tapado: el log también se lee y se comparte (lib/phoneGuard.ts).
+    // El número tapado: el log también se lee y se comparte (lib/whatsapp/phoneGuard.ts).
     const id            = jidParaLog(jidEarly).replace('@g.us', '').replace('@s.whatsapp.net', '')
     // Un renglón por mensaje: en Termux vertical (40-50 columnas) se partía en
     // dos o tres. Se corta solo el texto, que es lo que varía, con lo que deja
-    // libre el resto (ver lib/terminal.ts: truncateAnsi costaba ~290 µs).
+    // libre el resto (ver lib/util/terminal.ts: truncateAnsi costaba ~290 µs).
     const fijo          = anchoTexto(`  ◈ Handler  ${chat} ${id}  ${yo}  ""`)
     const textLabel     = textEarly ? `"${cortar(textoParaLog(textEarly), Math.min(50, anchoTerminal() - fijo))}"` : color.dim('(sin texto)')
     // stdout.write y no console.log: la misma línea, sin el formateo de console
@@ -525,7 +525,7 @@ export async function handleMessage(msg: WAMessage, sock: WASocket): Promise<voi
     // ─── Rate limit: 15 por remitente cada 10 s, en memoria ──────────────────
     // Owners no se limitan. Hasta la 9.2 era un viaje a Rust que se esperaba en
     // cada mensaje: ~157 µs y ~150 µs de CPU de Node para sumar uno a un
-    // contador (ver lib/senderRate.ts). Misma regla, menos de 1 µs.
+    // contador (ver lib/whatsapp/senderRate.ts). Misma regla, menos de 1 µs.
     if (!base.isOwner && base.text && !limitePorRemitente.permitir(base.sender)) {
       console.log(`  ${themes.error('◈')} ${color.bold(themes.error('Rate'))}  ${color.dim(jidParaLog(base.sender).replace('@s.whatsapp.net','').replace('@lid',''))}  ${color.dim('15 mensajes en 10 s')}`)
       return
@@ -757,7 +757,7 @@ export async function handleMessage(msg: WAMessage, sock: WASocket): Promise<voi
 
         // Mencionar "hepein" o el nombre del bot, o responderle directamente, activa la IA (directo)
         // El nombre como palabra suelta: "El comando *hepein* no existe", de
-        // otro bot del grupo, ya no dispara la IA (ver lib/aiTrigger.ts).
+        // otro bot del grupo, ya no dispara la IA (ver lib/ai/aiTrigger.ts).
         const isDirect = nombraAlBot(ctx.text, ['hepein', botName]) || isReplyToBot
 
         if (ctx.isGroup) {

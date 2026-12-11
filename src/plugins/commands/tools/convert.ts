@@ -1,5 +1,5 @@
 import type { Command } from '../../../types/index.js'
-import { UnitConverter } from '@lib/calculator.js'
+import { UnitConverter } from '@lib/util/calculator.js'
 
 const conv = new UnitConverter()
 

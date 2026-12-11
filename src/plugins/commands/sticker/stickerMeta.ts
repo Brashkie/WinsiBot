@@ -1,8 +1,8 @@
 import type { Command } from '../../../types/index.js'
 import { getUserData } from '@core/events.js'
-import { safeSend } from '@lib/media_sender.js'
-import { leerMeta, metaDe, META_POR_DEFECTO } from '@lib/sticker.js'
-import { tx } from '@lib/i18n.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
+import { leerMeta, metaDe, META_POR_DEFECTO } from '@lib/media/sticker.js'
+import { tx } from '@lib/util/i18n.js'
 
 // #setmeta / #delmeta: el pack y el autor que llevan tus stickers (#sticker,
 // #take, #qc, #texto) cuando no escribís otros.

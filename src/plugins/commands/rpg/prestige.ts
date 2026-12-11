@@ -5,7 +5,7 @@ import {
   type LevelingMeta,
   MEDALS,
   PRESTIGE_LEVEL_REQUIRED,
-} from '@lib/leveling.js'
+} from '@lib/games/leveling.js'
 
 function getMeta(jid: string, name: string): LevelingMeta {
   return getUserData(jid, name).levelingMeta ?? LevelingManager.defaultMeta()

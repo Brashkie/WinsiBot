@@ -1,12 +1,12 @@
 import type { Command } from '../../../types/index.js'
 import { getUserData, patchUserData, isOnCooldown, fmtCooldown } from '@core/events.js'
 import { cobrarConCooldown } from '@core/economy.js'
-import { textoDeMotivo } from '@lib/ledger.js'
+import { textoDeMotivo } from '@lib/games/ledger.js'
 import {
   GiftManager,
   GIFT_COST,
   type GiftInventory,
-} from '@lib/gift.js'
+} from '@lib/games/gift.js'
 
 function inv(jid: string): GiftInventory {
   return getUserData(jid).giftInbox ?? GiftManager.defaultInventory()

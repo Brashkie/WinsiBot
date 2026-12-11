@@ -1,7 +1,7 @@
 import type { Command } from '../../../types/index.js'
 import { userData, getNumber } from '@core/events/index.js'
 import { getGroupParticipants } from '@core/groupCache.js'
-import { safeSend } from '@lib/media_sender.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
 
 const PAGE_SIZE = 10
 

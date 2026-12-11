@@ -3,10 +3,10 @@
 //!   cargo run --release --example profile_arena
 
 use std::time::Instant;
-use winsibot_session_api::arena::{simular, Nivel};
+use winsibot_session_api::games::arena::{simular, Nivel};
 
 fn main() {
-    let hilos = winsibot_session_api::anime4k::hilos();
+    let hilos = winsibot_session_api::media::anime4k::hilos();
     for nivel in [Nivel::Facil, Nivel::Normal, Nivel::Dificil] {
         for h in [1, hilos] {
             let t0 = Instant::now();

@@ -1,5 +1,5 @@
 import type { Command } from '../../../types/index.js'
-import { downloadYoutubeAudio, getYoutubeInfo, downloadBuffer, formatDuration } from '@lib/downloader.js'
+import { downloadYoutubeAudio, getYoutubeInfo, downloadBuffer, formatDuration } from '@lib/media/downloader.js'
 
 const command: Command = {
   name: 'ytmp3',

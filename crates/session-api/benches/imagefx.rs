@@ -8,7 +8,8 @@
 
 use criterion::{criterion_group, criterion_main, BatchSize, Criterion};
 use image::{DynamicImage, RgbImage};
-use winsibot_session_api::imagefx::legofy;
+use winsibot_session_api::media::imagefx::legofy;
+use winsibot_session_api::media::imaging as image;
 
 /// Genera un PNG con un degradado, para que las fichas no salgan todas del
 /// mismo color: con una imagen plana el cuantizado siempre acierta el mismo

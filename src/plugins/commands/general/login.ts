@@ -1,6 +1,6 @@
 import type { Command } from '../../../types/index.js'
 import { confirmLogin } from '@dashboard/auth.js'
-import { getNumber } from '@lib/jid_utils.js'
+import { getNumber } from '@lib/whatsapp/jid_utils.js'
 
 const command: Command = {
   name:        'login',

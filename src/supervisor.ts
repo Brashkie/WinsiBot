@@ -1,6 +1,6 @@
-import './lib/env.js'
+import './lib/util/env.js'
 import { config } from '@config'
-import { rustRequest } from '@lib/rustHttp.js'
+import { rustRequest } from '@lib/api/rustHttp.js'
 import { type ChildProcess, spawn } from 'node:child_process'
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -23,7 +23,7 @@ import { type ChildProcess, spawn } from 'node:child_process'
 //  Python (python/terminal/monitor.py) hacía lo mismo y se fue con Python.
 // ─────────────────────────────────────────────────────────────────────────────
 
-// La URL y la clave salen de config, por el cliente único (lib/rustHttp.ts).
+// La URL y la clave salen de config, por el cliente único (lib/api/rustHttp.ts).
 // Acá se leía RUST_API_KEY, el nombre que se retiró en la 8.12.0:
 // /watchdog/status contestaba 401, isHung() lo leía como "no colgado", y la
 // detección de cuelgues no funcionó desde entonces.

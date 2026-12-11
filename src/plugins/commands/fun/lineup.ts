@@ -1,11 +1,11 @@
 import type { Command } from '../../../types/index.js'
-import { safeSend } from '@lib/media_sender.js'
-import { enData, leerJson, guardarJson, esObjeto } from '@lib/jsonFile.js'
-import { randomChoice } from '@lib/utils.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
+import { enData, leerJson, guardarJson, esObjeto } from '@lib/data/jsonFile.js'
+import { randomChoice } from '@lib/util/utils.js'
 import {
   type Equipo, type Lista, FORMATOS, MAPAS,
   formatoDe, maxSuplentes, nueva, unir, salir, dondeEsta,
-} from '@lib/lineup.js'
+} from '@lib/whatsapp/lineup.js'
 
 // #lista: listas para partidas por equipos (ver lineup.ts), una por grupo,
 // guardadas en data/lineups.json. `#mapa` sortea un mapa de Free Fire.

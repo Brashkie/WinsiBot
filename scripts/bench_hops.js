@@ -15,7 +15,7 @@ import { pathToFileURL } from 'node:url'
 import { join } from 'node:path'
 
 const N = Number(process.argv[2] ?? 2000)
-const { analyzeIntent } = await import(pathToFileURL(join(process.cwd(), 'dist/lib/nativeBridge.js')).href)
+const { analyzeIntent } = await import(pathToFileURL(join(process.cwd(), 'dist/lib/api/nativeBridge.js')).href)
 
 const textos = [
   'hola bot como estas', 'jajaja que buena', '#menu', 'alguien juega free fire hoy?',

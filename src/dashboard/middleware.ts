@@ -1,10 +1,9 @@
-import type { Context, Next } from 'hono'
-import { getCookie } from 'hono/cookie'
+import { getCookie, type Context, type Next } from './http.js'
 import { getSession, type Session } from './auth.js'
 import { SESSION_COOKIE } from './routes/auth.js'
 
-// Hono no tiene un slot tipado nativo para esto — se guarda en c.set()/get()
-// bajo esta key, casteado en cada handler que lo necesita.
+// La sesión se guarda en c.set()/get() bajo esta key, casteada en cada
+// handler que la necesita.
 export const SESSION_KEY = 'session'
 
 export async function requireAuth(c: Context, next: Next) {

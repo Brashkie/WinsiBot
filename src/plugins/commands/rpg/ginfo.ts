@@ -1,7 +1,7 @@
 import type { Command } from '../../../types/index.js'
 import { SOURCES, getCharacters, inventory, RW_COOLDOWN, rwCooldowns } from './rollwaifu.js'
 import { C_COOLDOWN, cCooldowns } from './claim.js'
-import { safeSend } from '@lib/media_sender.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
 import { fmtCooldown } from '@core/events.js'
 
 function cooldownLine(label: string, cooldowns: Map<string, number>, duration: number, sender: string): string {

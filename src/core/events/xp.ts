@@ -1,6 +1,6 @@
 import { getUserData, userData } from './index.js'
-import { porMensaje } from '@lib/companion.js'
-import { sumarAcotado } from '@lib/ledger.js'
+import { porMensaje } from '@lib/games/companion.js'
+import { sumarAcotado } from '@lib/games/ledger.js'
 
 const XP_PER_MSG = () => Math.ceil(Math.random() * 10) + 5
 

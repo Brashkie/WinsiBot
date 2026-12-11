@@ -1,9 +1,9 @@
 import type { Command } from '../../../types/index.js'
 import { getUserData } from '@core/events/index.js'
-import { safeSend } from '@lib/media_sender.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
 import { cambiarSaldos } from '@core/economy.js'
-import { textoDeMotivo } from '@lib/ledger.js'
-import { montoDe } from '@lib/amount.js'
+import { textoDeMotivo } from '@lib/games/ledger.js'
+import { montoDe } from '@lib/games/amount.js'
 
 const command: Command = {
   name:        'addcoins',

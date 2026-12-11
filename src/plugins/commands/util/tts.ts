@@ -1,7 +1,7 @@
 import type { Command } from '../../../types/index.js'
-import { safeSend } from '@lib/media_sender.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
 import { logger } from '@core/logger.js'
-import { hablar, MAX_CARACTERES } from '@lib/tts.js'
+import { hablar, MAX_CARACTERES } from '@lib/ai/tts.js'
 
 // Texto a voz, generado en la misma máquina (ver tts.ts): nada sale a internet.
 

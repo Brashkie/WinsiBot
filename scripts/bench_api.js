@@ -30,7 +30,7 @@ const api = spawn(exe, [], {
   stdio: 'ignore',
 })
 
-const { rustRequest } = await import(pathToFileURL(join(ROOT, 'dist/lib/rustHttp.js')).href)
+const { rustRequest } = await import(pathToFileURL(join(ROOT, 'dist/lib/api/rustHttp.js')).href)
 for (let i = 0; i < 60; i++) {
   try { await rustRequest('GET', '/health/live'); break } catch { await new Promise((r) => setTimeout(r, 250)) }
 }

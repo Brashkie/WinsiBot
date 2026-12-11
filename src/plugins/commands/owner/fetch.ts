@@ -1,6 +1,6 @@
 import type { Command } from '../../../types/index.js'
-import axios from 'axios'
-import { lookupPublico, motivoParaNoPedir } from '@lib/publicAddress.js'
+import { web } from '@lib/util/web.js'
+import { lookupPublico, motivoParaNoPedir } from '@lib/whatsapp/publicAddress.js'
 
 const command: Command = {
   name:        'fetch',
@@ -22,14 +22,14 @@ const command: Command = {
     // Nada de la propia máquina ni de la red local: ahí escuchan la Session
     // API y el panel, y en una nube 169.254.169.254 da las credenciales de la
     // máquina. Dos barreras: la URL (una IP escrita no pasa por el DNS) y la
-    // dirección con la que de verdad se conecta (ver lib/publicAddress.ts).
+    // dirección con la que de verdad se conecta (ver lib/whatsapp/publicAddress.ts).
     const motivo = motivoParaNoPedir(url)
     if (motivo) {
       await sock.sendMessage(jid, { text: `§ No: ${motivo}` }, { quoted: msg })
       return
     }
 
-    const res = await axios.get<ArrayBuffer>(url, {
+    const res = await web.get<ArrayBuffer>(url, {
       responseType:     'arraybuffer',
       timeout:          12_000,
       // Una redirección podría llevar a una dirección interna escrita como IP,

@@ -2,7 +2,7 @@
  * anime4k.c — los tres kernels por píxel de Anime4K, en C.
  *
  * Misma especificación que `push_color_rust`, `gradiente_rust` y
- * `push_gradient_rust` en src/anime4k.rs, que son la referencia: los tests de
+ * `push_gradient_rust` en src/media/anime4k.rs, que son la referencia: los tests de
  * Rust exigen que esto dé lo mismo BIT A BIT sobre imágenes al azar.
  *
  * Lo que cambia respecto de la versión de Rust no es el algoritmo sino el

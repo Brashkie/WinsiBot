@@ -3,13 +3,13 @@
 //!   cargo run --release -p winsibot-session-api --example profile_thumbnail -- <imagen>...
 //!
 //! Cada foto que sale (`#rw`, `#wimage`, el menú…) pasa por `/image/convert`
-//! para su `jpegThumbnail` de 32 px (src/lib/mediaThumb.ts): decodificar la
+//! para su `jpegThumbnail` de 32 px (src/lib/media/mediaThumb.ts): decodificar la
 //! imagen entera, achicarla y codificar el JPEG. Es lo que más corre de todo lo
 //! de imágenes, así que es lo primero que hay que medir.
 
 use std::time::Instant;
-use winsibot_session_api::render::{ajustar, codificar, Ajuste, Formato};
-use winsibot_session_api::sticker::decodificar;
+use winsibot_session_api::media::render::{ajustar, codificar, Ajuste, Formato};
+use winsibot_session_api::media::sticker::decodificar;
 
 fn mediana(mut v: Vec<f64>) -> f64 {
     v.sort_by(f64::total_cmp);

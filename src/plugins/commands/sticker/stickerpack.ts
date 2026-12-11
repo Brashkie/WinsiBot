@@ -1,13 +1,13 @@
 import type { Command } from '../../../types/index.js'
-import axios from 'axios'
+import { web } from '@lib/util/web.js'
 import { config } from '@config'
 
 interface StickerPackResponse {
   result?: string[]
 }
 
-import { sleep } from '@lib/utils.js'
-import { stickerDeImagen } from '@lib/sticker.js'
+import { sleep } from '@lib/util/utils.js'
+import { stickerDeImagen } from '@lib/media/sticker.js'
 
 const command: Command = {
   name:        'stickerpack',
@@ -36,7 +36,7 @@ const command: Command = {
 
     let stickers: string[] = []
     try {
-      const res = await axios.get<StickerPackResponse>(
+      const res = await web.get<StickerPackResponse>(
         `https://api.akuari.my.id/downloader/stickerpack?link=${encodeURIComponent(url)}`,
         { timeout: 20_000 },
       )
@@ -66,7 +66,7 @@ const command: Command = {
     let sent2 = 0
     for (const stickerUrl of stickers.slice(0, total)) {
       try {
-        const imgRes = await axios.get<ArrayBuffer>(stickerUrl, {
+        const imgRes = await web.get<ArrayBuffer>(stickerUrl, {
           responseType: 'arraybuffer',
           timeout:      15_000,
         })

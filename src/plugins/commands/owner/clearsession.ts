@@ -1,6 +1,6 @@
 import type { Command } from '../../../types/index.js'
 import { config } from '@config'
-import { safeSend } from '@lib/media_sender.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
 import { existsSync, readdirSync, unlinkSync } from 'node:fs'
 import { join } from 'node:path'
 

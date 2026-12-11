@@ -1,6 +1,6 @@
 import type { Command } from '../../../types/index.js'
-import { safeSend } from '@lib/media_sender.js'
-import axios from 'axios'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
+import { web } from '@lib/util/web.js'
 import { USER_AGENT } from '@config'
 
 const UA = USER_AGENT
@@ -15,7 +15,7 @@ interface RobloxUserInfo {
 }
 
 async function searchUser(query: string): Promise<{ id: number; name: string } | null> {
-  const res = await axios.get('https://users.roblox.com/v1/users/search', {
+  const res = await web.get('https://users.roblox.com/v1/users/search', {
     params:  { keyword: query, limit: 10 },
     headers: { 'User-Agent': UA },
     timeout: 15_000,
@@ -26,7 +26,7 @@ async function searchUser(query: string): Promise<{ id: number; name: string } |
 
 async function getUserInfo(userId: number | string): Promise<RobloxUserInfo | null> {
   try {
-    const res = await axios.get(`https://users.roblox.com/v1/users/${userId}`, {
+    const res = await web.get(`https://users.roblox.com/v1/users/${userId}`, {
       headers: { 'User-Agent': UA },
       timeout: 15_000,
     })
@@ -40,7 +40,7 @@ async function getUserInfo(userId: number | string): Promise<RobloxUserInfo | nu
 // Best-effort — si Roblox tarda o falla en alguno, se muestra "N/D" sin tumbar el comando.
 async function getCount(kind: 'friends' | 'followers' | 'followings', userId: number): Promise<number | null> {
   try {
-    const res = await axios.get(`https://friends.roblox.com/v1/users/${userId}/${kind}/count`, {
+    const res = await web.get(`https://friends.roblox.com/v1/users/${userId}/${kind}/count`, {
       headers: { 'User-Agent': UA },
       timeout: 8_000,
     })
@@ -52,7 +52,7 @@ async function getCount(kind: 'friends' | 'followers' | 'followings', userId: nu
 
 async function getAvatarUrl(userId: number): Promise<string | null> {
   try {
-    const res = await axios.get('https://thumbnails.roblox.com/v1/users/avatar', {
+    const res = await web.get('https://thumbnails.roblox.com/v1/users/avatar', {
       params:  { userIds: userId, size: '420x420', format: 'Png', isCircular: false },
       headers: { 'User-Agent': UA },
       timeout: 10_000,

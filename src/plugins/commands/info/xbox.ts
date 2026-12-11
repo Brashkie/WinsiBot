@@ -1,8 +1,8 @@
 import type { Command } from '../../../types/index.js'
-import { safeSend } from '@lib/media_sender.js'
-import { sendCarousel, type CarouselCard } from '@lib/interactive.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
+import { sendCarousel, type CarouselCard } from '@lib/whatsapp/interactive.js'
 import { config } from '@config'
-import axios from 'axios'
+import { web } from '@lib/util/web.js'
 
 // ─── Xbox Live / OpenXBL ────────────────────────────────────────────────────
 // Requiere XBL_API_KEY en .env — key gratis en https://xbl.io/. La key del
@@ -67,7 +67,7 @@ interface XblPerson {
 }
 
 async function searchGamertag(tag: string): Promise<XblPerson | null> {
-  const res = await axios.get(`${XBL_BASE}/search/${encodeURIComponent(tag)}`, {
+  const res = await web.get(`${XBL_BASE}/search/${encodeURIComponent(tag)}`, {
     headers: xblHeaders(), timeout: 15_000,
   })
   assertNotAuthError(res.data)
@@ -75,7 +75,7 @@ async function searchGamertag(tag: string): Promise<XblPerson | null> {
 }
 
 async function getFriends(xuid: string): Promise<XblPerson[]> {
-  const res = await axios.get(`${XBL_BASE}/friends/${xuid}`, { headers: xblHeaders(), timeout: 15_000 })
+  const res = await web.get(`${XBL_BASE}/friends/${xuid}`, { headers: xblHeaders(), timeout: 15_000 })
   assertNotAuthError(res.data)
   return res.data?.content?.people ?? res.data?.people ?? []
 }
@@ -91,7 +91,7 @@ interface XblAchievementTitle {
 }
 
 async function getAchievements(xuid: string): Promise<XblAchievementTitle[]> {
-  const res = await axios.get(`${XBL_BASE}/achievements/player/${xuid}`, { headers: xblHeaders(), timeout: 15_000 })
+  const res = await web.get(`${XBL_BASE}/achievements/player/${xuid}`, { headers: xblHeaders(), timeout: 15_000 })
   assertNotAuthError(res.data)
   return res.data?.content?.titles ?? res.data?.titles ?? []
 }

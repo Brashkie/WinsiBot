@@ -1,6 +1,6 @@
 import type { Command } from '../../../types/index.js'
 import { getUserData } from '@core/events.js'
-import { readStickerFile } from '@lib/stickerVault.js'
+import { readStickerFile } from '@lib/media/stickerVault.js'
 
 const command: Command = {
   name:        'stickers',

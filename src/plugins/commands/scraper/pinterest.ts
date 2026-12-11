@@ -1,6 +1,6 @@
 import type { Command } from '../../../types/index.js'
-import { safeSend } from '@lib/media_sender.js'
-import axios from 'axios'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
+import { web } from '@lib/util/web.js'
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'
 
@@ -21,7 +21,7 @@ async function pinterestSearch(query: string, limit = 6): Promise<string[]> {
     context: {},
   })
 
-  const res = await axios.get<PinterestApiResponse>(
+  const res = await web.get<PinterestApiResponse>(
     'https://www.pinterest.com/resource/BaseSearchResource/get/',
     {
       params: {

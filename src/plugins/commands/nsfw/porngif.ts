@@ -1,12 +1,12 @@
 import type { Command } from '../../../types/index.js'
 import { getGroupConfig, getUserData, chargeEmbers } from '@core/events.js'
-import axios from 'axios'
+import { web } from '@lib/util/web.js'
 import { USER_AGENT } from '@config'
 
 const VIDEOS_URL = 'https://raw.githubusercontent.com/Brashkie/module/refs/heads/main/nsfw/video/adult.json'
 const EMBER_COST = 1
 
-import { sleep } from '@lib/utils.js'
+import { sleep } from '@lib/util/utils.js'
 
 const command: Command = {
   name: 'porn',
@@ -43,7 +43,7 @@ const command: Command = {
     ]
 
     const [videos] = await Promise.all([
-      axios.get<string[]>(VIDEOS_URL, {
+      web.get<string[]>(VIDEOS_URL, {
         headers: { 'User-Agent': USER_AGENT },
         timeout: 15_000,
       }).then(r => r.data).catch(() => null),
@@ -73,7 +73,7 @@ const command: Command = {
       return
     }
 
-    const res    = await axios.get<ArrayBuffer>(url, {
+    const res    = await web.get<ArrayBuffer>(url, {
       responseType: 'arraybuffer',
       timeout:      20_000,
     })

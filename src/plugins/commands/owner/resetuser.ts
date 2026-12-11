@@ -1,6 +1,6 @@
 import type { Command } from '../../../types/index.js'
 import { userData, } from '@core/events/index.js'
-import { safeSend } from '@lib/media_sender.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
 
 const command: Command = {
   name:        'resetuser',

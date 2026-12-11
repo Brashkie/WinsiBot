@@ -1,7 +1,7 @@
 import type { Command } from '../../../types/index.js'
-import { safeSend } from '@lib/media_sender.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
 import { winsiStore } from '@core/store.js'
-import { compatibilidad, veredicto, nombreDePareja, barra } from '@lib/ship.js'
+import { compatibilidad, veredicto, nombreDePareja, barra } from '@lib/games/ship.js'
 
 // #ship: la compatibilidad de dos personas (ver ship.ts: la misma pareja da
 // siempre lo mismo).

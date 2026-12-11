@@ -1,6 +1,6 @@
 import type { Command, TradeRequest } from '../../../types/index'
 import { getUserInventory } from '../rpg/rollwaifu.js'
-import { getNumber } from '@lib/jid_utils.js'
+import { getNumber } from '@lib/whatsapp/jid_utils.js'
 
 const pendingTrades = new Map<string, TradeRequest>()
 

@@ -8,7 +8,7 @@
 --  RFC 8439 §2.8 —la clave de un solo uso del bloque 0, el cifrado desde el
 --  bloque 1 y Poly1305 sobre los datos asociados, el cifrado y los dos largos—
 --  y los ofrece por la ABI de C; lo usa la Session API para sellar sus
---  respaldos de la sesión de WhatsApp (src/seal.rs). Es la misma
+--  respaldos de la sesión de WhatsApp (src/session/seal.rs). Es la misma
 --  construcción que `chacha20-poly1305` de Node, con la que el bot sella
 --  auth/: lo que sella uno lo abre el otro.
 --

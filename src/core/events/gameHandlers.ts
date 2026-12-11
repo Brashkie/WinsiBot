@@ -2,10 +2,10 @@
 // Returns true if the message was consumed (no further processing needed)
 
 import type { WASocket } from '@whiskeysockets/baileys'
-import { DrawGuessManager } from '@lib/drawguess.js'
-import { QuizManager } from '@lib/quiz.js'
+import { DrawGuessManager } from '@lib/games/drawguess.js'
+import { QuizManager } from '@lib/games/quiz.js'
 import { getUserData, patchUserData } from './index.js'
-import { safeSend } from '@lib/media_sender.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
 
 // ─── Draw & Guess ─────────────────────────────────────────────────────────────
 

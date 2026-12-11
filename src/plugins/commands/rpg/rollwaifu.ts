@@ -1,11 +1,11 @@
 import type { Command, RollCharacter, RollData } from '../../../types/index.js'
-import axios from 'axios'
-import { decodificar as decode } from '@lib/msgpack.js'
-import { downloadBuffer } from '@lib/downloader.js'
-import { createCache, registerCache } from '@lib/cacheManager.js'
+import { web } from '@lib/util/web.js'
+import { decodificar as decode } from '@lib/data/msgpack.js'
+import { downloadBuffer } from '@lib/media/downloader.js'
+import { createCache, registerCache } from '@lib/data/cacheManager.js'
 import { userData } from '@core/events/index.js'
 import { USER_AGENT } from '@config'
-import { randomChoice } from '@lib/utils.js'
+import { randomChoice } from '@lib/util/utils.js'
 import { fmtCooldown } from '@core/events.js'
 
 /** El nombre del dueño de un personaje (lo usa también #winfo). */
@@ -151,7 +151,7 @@ export async function getCharacters(source: string): Promise<RollCharacter[]> {
   if (charCache.has(source)) return charCache.get(source)!
   const url = SOURCES[source]
   if (!url)  return []
-  const res  = await axios.get<ArrayBuffer>(url, {
+  const res  = await web.get<ArrayBuffer>(url, {
     timeout:      15_000,
     responseType: 'arraybuffer',
     headers:      { 'User-Agent': USER_AGENT },

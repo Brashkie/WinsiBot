@@ -1,11 +1,11 @@
 // Mover saldos con los datos del bot y la decisión de Ada/SPARK de la
-// Session API (ver lib/ledger.ts y crates/session-api/ada/src/ledger.ads).
+// Session API (ver lib/games/ledger.ts y crates/session-api/ada/src/ledger.ads).
 
 import { type CooldownKey, getUserData, patchUserData, setCooldown } from '@core/events/index.js'
 import { logger } from '@core/logger.js'
-import { rustHttp } from '@lib/rustHttp.js'
-import { enData, guardarJson, leerJson } from '@lib/jsonFile.js'
-import { type Cambio, type Campo, type Deps, type Pedido, type Resultado, type ResultadoAplicar, aplicar, mover } from '@lib/ledger.js'
+import { rustHttp } from '@lib/api/rustHttp.js'
+import { enData, guardarJson, leerJson } from '@lib/data/jsonFile.js'
+import { type Cambio, type Campo, type Deps, type Pedido, type Resultado, type ResultadoAplicar, aplicar, mover } from '@lib/games/ledger.js'
 
 const deps: Deps = {
   leer: (c) => getUserData(c.jid)[c.campo] as number,

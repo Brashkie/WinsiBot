@@ -76,7 +76,7 @@ const freshImport = (p) => import(`${DIST(p)}?chaos=${++_gen}`)
 // Importa la instancia COMPARTIDA, la misma que ven los demás módulos.
 //
 // La diferencia con freshImport() importa: el `?chaos=N` solo invalida la caché
-// del módulo pedido, no la de sus dependencias. Así que `lib/session.js?chaos=3`
+// del módulo pedido, no la de sus dependencias. Así que `lib/api/session.js?chaos=3`
 // es un módulo nuevo, pero su `import './circuitBreaker.js'` resuelve al
 // especificador de siempre y recibe el circuito canónico. Pedir
 // `circuitBreaker.js?chaos=4` devuelve un objeto DISTINTO, con sus contadores
@@ -158,7 +158,7 @@ await scenario('dedup-corrupt', 'el log de dedup queda con la cola cortada', asy
 //  5. Dependencia caída — cortar, no seguir golpeando
 // ─────────────────────────────────────────────────────────────────────────────
 await scenario('breaker-down', 'Python deja de responder', async () => {
-  const { CircuitBreaker } = await freshImport('lib/circuitBreaker.js')
+  const { CircuitBreaker } = await freshImport('lib/util/circuitBreaker.js')
   const cb = new CircuitBreaker('chaos', { failureThreshold: 3, openMs: 500 })
 
   for (let i = 0; i < 3; i++) { cb.canAttempt(); cb.recordFailure() }
@@ -191,8 +191,8 @@ await scenario('breaker-429', 'Rust devuelve 429 a propósito (rate limit real)'
   process.env.RUST_API_URL    = 'http://127.0.0.1:19911'
 
   try {
-    const { sessionClient } = await freshImport('lib/session.js')
-    const { rustCircuit }   = await sharedImport('lib/circuitBreaker.js')
+    const { sessionClient } = await freshImport('lib/api/session.js')
+    const { rustCircuit }   = await sharedImport('lib/util/circuitBreaker.js')
 
     // Se mide el DELTA, no el absoluto. El circuito es compartido y llega con
     // los trips de los escenarios anteriores; la afirmación que importa es que
@@ -219,7 +219,7 @@ await scenario('breaker-429', 'Rust devuelve 429 a propósito (rate limit real)'
     // escenarios, así que el estado se arrastra entre ellos.
     process.env.SESSION_API_URL = urlPrevia.s
     process.env.RUST_API_URL    = urlPrevia.r
-    const { rustCircuit } = await sharedImport('lib/circuitBreaker.js')
+    const { rustCircuit } = await sharedImport('lib/util/circuitBreaker.js')
     rustCircuit.reset()
   }
 })
@@ -256,9 +256,9 @@ await scenario('outbox-crash', 'muere tras mover el dinero, antes de confirmar',
   // salud apuntando a un servidor que ya no existe, y todos comparten este
   // circuito. Empezar con él cerrado es parte de montar el escenario, no una
   // concesión: lo que se quiere probar acá es el outbox, no el breaker.
-  const { rustCircuit }   = await sharedImport('lib/circuitBreaker.js')
+  const { rustCircuit }   = await sharedImport('lib/util/circuitBreaker.js')
   rustCircuit.reset()
-  const { sessionClient } = await freshImport('lib/session.js')
+  const { sessionClient } = await freshImport('lib/api/session.js')
 
   const id = `CHAOS_${Date.now()}`
   await sessionClient.enqueueOutbox([{ id, jid: '1@g.us', payload: JSON.stringify({ text: 'pago confirmado' }) }])

@@ -1,6 +1,6 @@
 import type { Command } from '../../../types/index.js'
-import { buildStatsReport } from '@lib/botStatsReport.js'
-import { safeSend } from '@lib/media_sender.js'
+import { buildStatsReport } from '@lib/util/botStatsReport.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
 import { config } from '@config'
 
 const command: Command = {

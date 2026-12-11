@@ -1,6 +1,6 @@
 import pino from 'pino'
 import { config } from '@config'
-import { jidParaLog, textoParaLog } from '@lib/phoneGuard.js'
+import { jidParaLog, textoParaLog } from '@lib/whatsapp/phoneGuard.js'
 
 const BAD_MAC_PATTERNS = [
   'Bad MAC', 'Failed to decrypt', 'Session error',
@@ -11,7 +11,7 @@ function isSuppressed(msg: string): boolean {
   return BAD_MAC_PATTERNS.some(p => msg?.includes(p))
 }
 
-// Los campos con un JID de persona: el número va tapado (lib/phoneGuard.ts),
+// Los campos con un JID de persona: el número va tapado (lib/whatsapp/phoneGuard.ts),
 // porque el log también se lee y se comparte. LOG_NUMEROS=completo lo muestra.
 const CAMPOS_JID = ['sender', 'jid', 'participant', 'owner', 'from', 'to', 'remoteJid', 'target', 'user']
 

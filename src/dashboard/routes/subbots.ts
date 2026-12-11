@@ -1,5 +1,5 @@
-import { Hono } from 'hono'
-import { textoEntre, objeto } from '@lib/validate.js'
+import { Router } from '../http.js'
+import { textoEntre, objeto } from '@lib/util/validate.js'
 import {
   subBots, startSubBot, stopSubBot,
   applySubBotName, applySubBotMedia,
@@ -7,7 +7,7 @@ import {
 import { getSessionFrom } from '../middleware.js'
 import { getMainSock } from '../mainSock.js'
 
-export const subbotsRoutes = new Hono()
+export const subbotsRoutes = new Router()
 
 // Solo el dueño del sub-bot (o el owner del bot) puede tocarlo.
 function ownsSubBot(phone: string, jid: string, role: string): boolean {

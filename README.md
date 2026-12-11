@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:6C63FF,100:00C9FF&height=180&section=header&text=WinsiBot&fontSize=62&fontColor=ffffff&fontAlignY=38&desc=v9.5.0%20%E2%80%94%20Enterprise%20WhatsApp%20Bot&descAlignY=58&descSize=18" width="100%"/>
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:6C63FF,100:00C9FF&height=180&section=header&text=WinsiBot&fontSize=62&fontColor=ffffff&fontAlignY=38&desc=v9.6.0%20%E2%80%94%20Enterprise%20WhatsApp%20Bot&descAlignY=58&descSize=18" width="100%"/>
 
 <br/>
 
@@ -17,7 +17,7 @@
 
 > Bot de WhatsApp de alto rendimiento con arquitectura multi-lenguaje de tres capas.<br/>
 > Sin límite artificial de grupos, pensado para miles de mensajes por hora y múltiples instancias.<br/>
-> v9.5.0 — **La sesión de WhatsApp, sellada, e imágenes sin API.** Copiar `auth/` ya no alcanza para entrar como el bot: cada archivo va cifrado con ChaCha20-Poly1305 y la clave, en Windows, la protege DPAPI; los respaldos los sella SPARKNaCl, en Ada/SPARK. `#imagine` crea imágenes en la PC con SD-Turbo y `#gpt` contesta con el Qwen local, sin clave de OpenAI. Y las fotos del bot ya no se suben enteras en cada envío.<br/>
+> v9.6.0 — **Menos de terceros.** Siete dependencias ajenas —axios, htmlparser2, css-select, hono, `@hono/node-server`, cbor-x y ffmpeg-static— salieron, y con ellas 33 paquetes: `node_modules` pasa de 1,7 a 1,3 GB. Lo que hacían lo hacen archivos propios, y cada pedido a una API usa la mitad de CPU. ffmpeg se baja verificado con SHA-256.<br/>
 > v9.4.0 — **Los números de la gente, protegidos, y sin sharp.** Lo que el bot envía y lo que escribe en el log muestran los números de WhatsApp tapados (`51••••••740`), con la regla demostrada en Ada/SPARK, y la base de la IA guarda a cada uno con un seudónimo. Los stickers —también animados—, las tarjetas y `#toimg` los hace la Session API con libwebp, resvg y Zig: 30 MB menos en disco, 35 MB menos de RAM y nada que compilar en Termux.<br/>
 
 <br/>
@@ -66,6 +66,29 @@
 | ⚙️ **Session + IA** | Rust / Axum | Creds atómicas y snapshots, tracker Bad MAC, rate limiter, antiban, clasificación de intenciones, personalidad y humor, reputación, perfiles de estilo, Ollama y APIs cloud, imágenes |
 | 🛡 **Antirrobo y economía** | Ada/SPARK | La decisión del antirrobo de grupos, cada cambio de saldo de la economía —todo o nada, sin negativos, y en `#pay` y el banco el total de monedas se conserva siempre—, el lector de montos, el turno de cada envío del antiban el nombre de cada sesión —que termina siendo una carpeta del disco— y los números de WhatsApp de la gente —lo que el bot envía y lo que escribe en el log los muestra tapados, `51••••••740`, y la base de la IA guarda a cada uno con un seudónimo SipHash-2-4—, y el sello de los respaldos de la sesión de WhatsApp (ChaCha20-Poly1305 de SPARKNaCl), con sus garantías demostradas por GNATprove para toda entrada, enlazados dentro de la Session API |
 | 🧮 **Kernels nativos** | C + Zig | Anime4K y el códec JPEG, compilados con Zig dentro del binario de la Session API. Se usa el que gana midiendo, y en x86-64 la copia para AVX2 si la CPU la tiene. |
+
+### Novedades en v9.6.0
+
+**Menos de terceros: 33 paquetes menos.** axios, htmlparser2, css-select, hono, `@hono/node-server`, cbor-x y ffmpeg-static salieron del bot, con lo que cada uno arrastraba. Lo que hacían lo hacen ahora archivos propios, sin dependencias: el cliente web (`src/lib/util/web.ts`), el lector de HTML (`src/lib/util/html.ts`), el enrutador del panel (`src/dashboard/http.ts`) y el CBOR de la sesión (`src/lib/data/cbor.ts`), que lee las sesiones que ya existen tal cual. ffmpeg lo baja ahora el propio `npm install` a `bin/`, el mismo binario que traía ffmpeg-static pero **verificado con SHA-256**, cosa que ffmpeg-static no hacía.
+
+| Medido | Antes | Ahora |
+|------|------|------|
+| `node_modules` | 1,7 GB, 251 carpetas | 1,3 GB, 223 carpetas |
+| Un pedido a una API (tiempo / CPU) | ~390 / ~475 µs | ~200 / ~225 µs |
+| Cargar el CBOR de la sesión al arrancar | ~17 ms y 1,5 MB | nada |
+| Crates de la Session API | 197 | 25 |
+| Binario de la Session API | 37 MB | 5,8 MB |
+| RAM de la Session API | 20 MB | 9 MB |
+| `#removebg` | 1,05 s y 1.490 MB | 0,7 s y 660 MB |
+| `#toanime` | 1,27 s y 950 MB | 0,55 s y 490 MB |
+
+**La Session API, casi toda propia: 197 → 25 crates, y de 37 a 5,8 MB.** Los modelos de imagen (`#removebg`, `#toanime`) los corre un motor de redes propio en vez de ONNX Runtime: más rápido, con menos de la mitad de RAM y de CPU, y sin quedar cargado entre un uso y otro. El servidor HTTP es propio y ya no usa axum ni tokio: cada conexión es un hilo. Las tarjetas (#qc, #texto, #perfil, el mapa) las dibuja un renderizador propio: el perfil pasa de 950 a **9 ms**, y se ven igual. PNG, JPEG, GIF y zlib también son propios, con los caminos calientes en Zig y C. Y ahora hay binario para **Mac Intel**.
+
+**El código, ordenado por tema.** `src/lib` (110 archivos sueltos) y la Session API (59) están en carpetas, y los tests del bot, en `tests/`.
+
+Los registros, las fechas, base64, el `.env` y las reglas de moderación ya no usan tracing, chrono, base64, dotenvy ni regex. Y ya no sale a internet por su cuenta con reqwest (43 crates): habla con la IA local con un cliente HTTP propio, y lo que va a internet —la IA en la nube, Bing, las alertas— lo pide el bot. El estado de los módulos (recordatorios, subastas, raid, cumpleaños…) deja de ser una docena de JSON sueltos y pasa a un solo log de strenor, `data/state.aof`. Y la IA local pasa a **Cosxamix 0.15.0**.
+
+**Para actualizar:** `git pull`, `npm install` (baja la Session API 5.21.0 y Cosxamix 0.15.0) y `npm run build`. Si ya tenías `bin/ffmpeg`, se usa ese; si no, `npm install` lo baja. El detalle, en el [CHANGELOG](CHANGELOG.md).
 
 ### Novedades en v9.5.0
 
@@ -177,7 +200,7 @@ Un arreglo chico: sin sesión todavía —antes del primer QR o después de `npm
 | Cálculo pesado | C + Zig (feature `native`) | Kernels de Anime4K con SIMD y códec JPEG propio: Zig para lo vectorizable, C para lo que decide bit a bit |
 | Criptografía | `@brashkie/signalis-core` | Curve25519 / Ed25519 / HKDF / AES-GCM (Rust NAPI) |
 | Persistencia — usuarios y grupos | `strenor` (Rust NAPI) | `data/users.aof` y `data/groups.aof`, logs de deltas: solo se escribe el usuario o el grupo que cambió |
-| Persistencia — resto | JSON en `data/` (`core/persistence.ts`) | groupConfigs, clanes, inventario — se reescriben solo si cambian |
+| Persistencia — resto | Logs de `strenor` en `data/` (`core/persistence.ts`, `lib/data/jsonFile.ts`) | Inventarios y clanes en `rpg.aof`, estado de los módulos en `state.aof` — solo se escribe lo que cambió |
 | KV embebido | `strenor` (Rust NAPI) | Sesiones del panel web, con TTL real |
 | Panel web | React + Vite + Tailwind + TanStack | Dashboard en tiempo real — admin y self-service de sub-bots/grupos |
 
@@ -283,7 +306,7 @@ Un arreglo chico: sin sesión todavía —antes del primer QR o después de `npm
 
 ```
 ╔════════════════════════════════════════════════╗
-║                WinsiBot v9.5.0                 ║
+║                WinsiBot v9.6.0                 ║
 ╠═════════════════════╦══════════════════════════╣
 ║      TypeScript     ║           Rust           ║
 ║    Node.js :4001    ║                          ║
@@ -307,7 +330,7 @@ Un arreglo chico: sin sesión todavía —antes del primer QR o después de `npm
 ║  └───────────────┘  ║ │ convers. perfiles    │ ║
 ║                     ║ │ imagefx  mosaico     │ ║
 ║                     ║ │ imagesrc búsqueda    │ ║
-║                     ║ │ vision   anime+ONNX  │ ║
+║                     ║ │ vision   redes (nn)  │ ║
 ║                     ║ └──────────────────────┘ ║
 ╚═════════════════════╩══════════════════════════╝
            │                        │
@@ -326,7 +349,7 @@ Un arreglo chico: sin sesión todavía —antes del primer QR o después de `npm
 | npm | 9.x | ✅ | incluido con Node |
 | Rust + Cargo | 1.75+ | ❌ | solo para compilar la Session API vos mismo: `npm install` baja el binario de tu plataforma |
 | [Cosxamix](https://github.com/Brashkie/Cosxamix) **u** Ollama | 0.7.0 | ❌ | IA local, sin clave de API. Cosxamix es la de por defecto y no hay que instalarlo aparte; Ollama sigue con tres líneas del `.env` — ver `.env.example`. Con el `.env` apuntando a Cosxamix, `npm install` baja su binario solo (`npm run cosxamix:fetch` para bajarlo igual), y `npm run cosxamix:model` baja el modelo preguntando, con el tamaño elegido según la RAM. Con los dos, el bot lo arranca solo y lo vigila |
-| FFmpeg | 6.x | ❌ | stickers animados, notas de voz, efectos de audio, videos de los dragones. En Windows, Linux y macOS viene con `npm install` (`ffmpeg-static`); en Termux, `pkg install ffmpeg` |
+| FFmpeg | 6.x | ❌ | stickers animados, notas de voz, efectos de audio, videos de los dragones. En Windows, Linux y macOS lo baja `npm install` a `bin/`, verificado con SHA-256 (`npm run ffmpeg:fetch` para reintentar); en Termux, `pkg install ffmpeg` |
 | yt-dlp | reciente | ❌ | descargas de YouTube y otros sitios. `npm run ytdlp:fetch` baja el ejecutable oficial a `bin/`, verificado con su SHA-256 —correrlo otra vez lo actualiza—; también sirve uno en el `PATH`. En Termux, `pkg install yt-dlp` |
 
 **Sistemas operativos soportados:** Windows 10/11 · Ubuntu 20.04+ · Debian 11+ · macOS 12+ · Android (Termux)
@@ -335,7 +358,7 @@ Un arreglo chico: sin sesión todavía —antes del primer QR o después de `npm
 >
 > **Dos cosas a tener en cuenta en dispositivos débiles (Termux/Android, ARM de placa única):**
 >
-> - Ninguna dependencia de Node tiene que compilar desde código fuente en Android. Hasta la 9.3.5 lo hacía **`sharp`** (libvips); desde la 9.4.0 no está —los stickers, también animados, las tarjetas (#qc, #texto, #perfil, el mapa), #toimg y el QR los hace la Session API, con libwebp y resvg— y `.npmrc` (`legacy-peer-deps=true`) evita que npm lo instale porque Baileys lo pide. La parte nativa de `cbor-x` (`cbor-extract`) es una dependencia **opcional**: si no compila, cae a la implementación en JavaScript puro sin que nada deje de funcionar.
+> - Ninguna dependencia de Node tiene que compilar desde código fuente en Android. Hasta la 9.3.5 lo hacía **`sharp`** (libvips); desde la 9.4.0 no está —los stickers, también animados, las tarjetas (#qc, #texto, #perfil, el mapa), #toimg y el QR los hace la Session API, con libwebp y un dibujante de SVG propio— y `.npmrc` (`legacy-peer-deps=true`) evita que npm lo instale porque Baileys lo pide. Desde la 9.6 tampoco está `cbor-x`, que intentaba compilar su parte nativa: el CBOR de la sesión es propio (`src/lib/data/cbor.ts`).
 > - **Python salió del proyecto en la 8.15.0.** Ya no estaba en el camino de ningún mensaje desde la 8.12.0; ahora tampoco quedan las dos herramientas de consola, que pasaron a Node. Lo único externo que puede tirar de Python es **yt-dlp**, para los comandos de descarga: sus releases traen un ejecutable autónomo para Windows, Linux y macOS que no lo necesita, y en Termux `pkg install yt-dlp` lo instala.
 > - La primera compilación de Rust (`npm run rust:build`) tarda unos minutos (~3 min en un PC de escritorio; bastante más en un teléfono) porque compila todo el árbol de dependencias con LTO. Es normal — no cierres la terminal, solo dale tiempo (y evitá que el dispositivo se duerma).
 
@@ -406,9 +429,9 @@ Y después los mismos 5 pasos de [Instalación](#instalación), sin cambios.
 
 **Ya no hace falta `rust`, `python`, `clang`, `make` ni `pkg-config`.** Hasta la 8.12.0 había que compilar la Session API en el teléfono —varios minutos— y crear un entorno virtual de Python. Ahora `npm install` baja el binario ya compilado para `aarch64-linux-android`, que es el target propio de Termux: Android usa la libc **Bionic**, no glibc, así que un binario de Linux ARM normal bajaría bien y no arrancaría. Para los comandos de descarga hace falta yt-dlp: `pkg install yt-dlp`.
 
-Los comandos de imagen (`#toanime`, `#removebg`, `#upscale`) **funcionan en el teléfono**, porque ONNX Runtime publica build para ese target con **NNAPI**, la aceleración por hardware de Android.
+Los comandos de imagen (`#toanime`, `#removebg`, `#upscale`) **funcionan en el teléfono**, porque los corre un motor de redes propio, sin ninguna librería nativa que buscar para Android.
 
-**Nada tiene que compilar desde fuente**: `sharp` (libvips), que era lo único, no está desde la 9.4.0. `cbor-x` intenta compilar su parte nativa y, si no puede, usa JavaScript; para que compile, `pkg install -y clang make pkg-config`.
+**Nada tiene que compilar desde fuente**: `sharp` (libvips), que era lo único, no está desde la 9.4.0. Desde la 9.6 tampoco hay `cbor-x`, que intentaba compilar su parte nativa.
 
 **Arrancar: `./start.sh`.** Hace todo lo que en el teléfono es fácil olvidarse: verifica Node (20.12 o más nuevo), corre `npm install` si faltan dependencias, compila si hay cambios en `src/` (después de un `git pull`), pide el **wake lock** de Termux para que Android no duerma el bot con la pantalla apagada (si está instalado `termux-api`), y arranca el supervisor, que reinicia el bot si se cae o se cuelga y en Termux le pone un techo de 512 MB al heap. Sin terminal (con `nohup`, a un log) o con `NO_COLOR=1`, sale sin colores ni animaciones.
 
@@ -492,6 +515,7 @@ RUST_LOG=winsibot_session_api=info
 | `NEWSLETTER_JID` | — | Canal propio para el "Ver canal" del menú (opcional) |
 | `MAX_CONTACTS` | `20000` | Contactos en caché antes de rotar los más antiguos |
 | `WEBHOOK_PORT` | `4001` | Puerto del receiver HTTP |
+| `EGRESS_PORT` | `4003` | Por donde la Session API sale a internet (solo 127.0.0.1, con la API key) |
 | `SESSION_API_URL` | `http://127.0.0.1:3001` | URL de la Session API Rust |
 | `NODE_ENV` | `production` | Modo de ejecución |
 | `LOG_LEVEL` | `info` | Nivel de logs Pino |
@@ -501,7 +525,6 @@ RUST_LOG=winsibot_session_api=info
 | `OLLAMA_URL` | `http://127.0.0.1:11435` | La IA local: Cosxamix por defecto (el bot lo arranca), u Ollama en `http://localhost:11434` |
 | `OLLAMA_MODEL` | `qwen2.5-3b-instruct-q3_k_m` | El modelo de la IA local |
 | `OLLAMA_TIMEOUT` | `60` | Segundos de espera de la IA local |
-| `COSXAMIX_MOTOR` | `propio` | `candle` usa el motor anterior de Cosxamix |
 | `DASHBOARD_HOST` | `127.0.0.1` | Dónde escucha el panel web: solo esta máquina por defecto; `0.0.0.0` lo abre a la red (mejor detrás de un proxy con HTTPS) |
 | `CONV_RETENCION_DIAS` | `365` | Días de mensajes de grupo que guarda la base de conversaciones; lo más viejo se borra cada hora. `0` los guarda para siempre |
 | `WINSI_A4K_PASADA` | según la CPU | La pasada de Anime4K (`#upscale`): `zig16` (la de x86) o `zig8e` (la de ARM). Solo para medir; cada arquitectura ya usa la que ganó |
@@ -798,8 +821,8 @@ curl -H "x-api-key: TU_CLAVE" http://127.0.0.1:3001/messages/pending
 | `POST` | `/imagefx/lego` | Mosaico estilo LEGO |
 | `POST` | `/search/image` | Buscar y descargar una imagen |
 | `POST` | `/search/images` | Buscar y devolver solo las URLs |
-| `POST` | `/vision/removebg` | Quitar el fondo (isnetis en ONNX) |
-| `POST` | `/vision/toanime` | Convertir a estilo anime (AnimeGANv2 en ONNX) |
+| `POST` | `/vision/removebg` | Quitar el fondo (isnetis) |
+| `POST` | `/vision/toanime` | Convertir a estilo anime (AnimeGANv2) |
 | `POST` | `/vision/upscale` | Ampliar x2 o x4 con Anime4K (sin modelo) |
 | | **Entrega** | |
 | `POST` | `/messages/track` | Registrar IDs de mensajes salientes |
@@ -866,8 +889,8 @@ WinsiBot/
 │   │   ├── botStats.ts               # Contadores en memoria, volcados a Rust cada minuto
 │   │   ├── egress.ts                 # Embudo de salida — TODO sendMessage pasa por el rate limiter
 │   │   ├── groupCache.ts             # Cache canónico de groupMetadata (TTL + debounce/coalescing)
-│   │   ├── store.ts                  # Cache de contactos/chats (escritura atómica)
-│   │   ├── persistence.ts            # Persistencia real (users/groups/inventory/clans.json, escritura atómica)
+│   │   ├── store.ts                  # Contactos y chats (contacts.aof, solo lo que cambió)
+│   │   ├── persistence.ts            # Persistencia (users/groups/rpg.aof, logs de strenor)
 │   │   ├── lid_mapper.ts             # Resolución @lid ↔ número real
 │   │   ├── logger.ts                 # Pino logger
 │   │   └── events/
@@ -879,70 +902,47 @@ WinsiBot/
 │   │       ├── antidelete.ts         # Reenvío de mensajes eliminados
 │   │       └── anticall.ts           # Bloqueo de llamadas
 │   ├── lib/
-│   │   ├── authStateCbor.ts          # Sesión de Baileys en CBOR (creds/keys) en vez de JSON
-│   │   ├── authVerifier.ts           # Verificación Curve25519 + restauración sin QR
-│   │   ├── kv.ts                      # strenor — KV con TTL real (sesiones del panel web)
-│   │   ├── interactive.ts            # Mensajes interactivos: botones, listas, carrusel, álbum
-│   │   ├── gift.ts                   # Sistema de regalos (30+ items, buzón, wishlist, trueques)
-│   │   ├── pvp.ts                    # Arena PvP (ELO K=32, 9 divisiones, 5 acciones)
-│   │   ├── quiz.ts                   # Quiz de programación (42 preguntas, 5 dificultades)
-│   │   ├── drawguess.ts              # Draw & Guess (55 palabras, pistas, puntuación)
-│   │   ├── leveling.ts               # Prestige (10 rangos), rachas, medallas, multiplicadores
-│   │   ├── dragoncity.ts             # Dragon City (579 dragones, evolución, Oro pasivo)
-│   │   ├── clan.ts                   # Clan extendido (territorios, guerras 24h, alianzas)
-│   │   ├── downloader.ts             # yt-dlp wrapper (YouTube audio/video, TikTok, Instagram) — máx 3 concurrentes
-│   │   ├── queue.ts                  # Cola genérica con concurrencia configurable (usada por downloader.ts)
-│   │   ├── rule34.ts                 # Cliente de la API JSON de Rule34 (imágenes/videos por tag)
-│   │   ├── circuitBreaker.ts          # Corta las llamadas a un servicio caído (closed/open/half-open)
-│   │   ├── cacheManager.ts           # Cache genérico con TTL, stats hits/misses, eviction LFU
-│   │   ├── media_sender.ts           # safeSend / enqueueSend / broadcastSend
-│   │   ├── rateLimiter.ts            # Token bucket rate limiter (TypeScript)
-│   │   ├── session.ts                # Cliente Session API de Rust
-│   │   ├── sticker.ts                # Creación de stickers
-│   │   ├── platform.ts               # Rutas/binarios por SO (Windows/Linux/macOS/Termux)
-│   │   ├── jid_utils.ts              # Utilidades de JID
-│   │   └── utils.ts                  # Helpers generales
+│   │   ├── whatsapp/                 # La sesión sellada, los envíos, a quién apunta un comando, los números tapados
+│   │   ├── media/                    # Stickers, tarjetas, audio, descargas (yt-dlp, ffmpeg)
+│   │   ├── games/                    # RPG, economía, arena, mazmorra, raid, poker, trivia…
+│   │   ├── ai/                       # Cosxamix, la IA en la nube, traducir, texto a voz
+│   │   ├── api/                      # El cliente de la Session API de Rust
+│   │   ├── data/                     # Guardar: strenor, CBOR, MessagePack, cachés
+│   │   └── util/                     # El cliente web, idiomas, fechas, plataforma, consola
 │   ├── plugins/
 │   │   ├── commands/                 # 200+ comandos organizados por categoría
 │   │   ├── middlewares/              # Auth, anti-spam, cooldown, rate limit
 │   │   └── webhooks/                 # Receiver HTTP
-│   └── dashboard/                    # Backend del panel web (Hono + WebSocket)
+│   └── dashboard/                    # Backend del panel web (enrutador propio sobre node:http + WebSocket)
 │       ├── server.ts                 # API + WS + estático de web/dist
 │       ├── auth.ts                   # Login vinculando WhatsApp (#login <código>)
 │       └── routes/                   # /api/subbots, /api/groups, /api/admin
-├── crates/session-api/               # Session API v5.14.0 (Rust) — workspace en Cargo.toml de la raíz
-│   ├── native/                       # Kernels en C y Zig, compilados con Zig dentro del binario
-│   │   ├── lib.zig                   # Raíz: trae los demás .zig
-│   │   ├── anime4k.c                 # push_color y push_gradient (1,35x sobre Rust)
-│   │   ├── anime4k.zig               # Sobel con @Vector(8, f32) (3,7x sobre Rust)
-│   │   ├── jpeg.zig                  # Color, 4:2:0 y DCT con vectores
-│   │   └── jpeg.c                    # Tablas, cabeceras y Huffman (3,35x sobre el JPEG de Rust)
-│   ├── build.rs                      # Llama a Zig con la feature `native`
-│   ├── assets/                       # Datos incrustados en el binario con include_str!
-│   │   ├── personality.json          # 489 frases en 12 modos + 121 de humor
-│   │   └── commands.json             # Catálogo de 28 comandos para el contexto de la IA
+├── tests/                            # Tests del bot (vitest): `npm test`
+├── scripts/                          # Instalar, administrar, medir
+├── crates/cluster/                   # Motor de almacenamiento propio (LSM)
+├── crates/session-api/               # Session API (Rust) — workspace en el Cargo.toml de la raíz
+│   ├── ada/                          # Lo demostrado en Ada/SPARK
+│   ├── native/                       # Kernels en C y Zig (feature `native`, la de las releases)
+│   │   ├── anime4k.c · anime4k.zig   # El #upscale
+│   │   ├── conv.zig                  # Las redes: producto de matrices y Winograd
+│   │   ├── jpeg.c · jpeg.zig         # Escribir JPEG: Huffman en C; color y DCT en Zig
+│   │   ├── jpeg_decode.zig           # Leer JPEG: DCT inversa, croma y color
+│   │   ├── inflate.c · png.zig       # Leer PNG: inflate en C, los filtros en Zig
+│   │   ├── raster.c · raster.zig     # Componer las tarjetas
+│   │   └── resize.zig                # Redimensionar
+│   ├── assets/                       # Frases y catálogo de comandos, incrustados en el binario
 │   └── src/
-│       ├── main.rs                   # Entry point (Axum) — graceful shutdown + compresión gzip
-│       ├── routes.rs                 # Handlers HTTP + AppState
-│       ├── bad_mac.rs                # Tracker Bad MAC por grupo — sliding window log, cooldown escalonado, persistencia SQLite
-│       ├── rate_limiter.rs           # Rate limiter por sender (15 msgs / 10s)
-│       ├── watchdog.rs               # Heartbeat de Node.js — tracking de muerte/recuperación
-│       ├── snapshot.rs               # 10 snapshots rotativos + read_best_valid()
-│       ├── db.rs                     # SQLite delivery tracker + audit_log
-│       ├── atomic.rs                 # Escritura atómica (tmp → fsync → rename)
-│       ├── nlp.rs                    # Clasificador de intenciones por reglas — insultos, NSFW, spam, comandos (sub-ms)
-│       ├── imagefx.rs                # Mosaico LEGO (crate `image`)
-│       ├── imagesearch.rs            # Búsqueda y descarga de imágenes (Bing)
-│       ├── personality.rs            # Modos, plantillas de respuesta y humor (datos incrustados)
-│       ├── user_memory.rs            # Reputación y comportamiento por usuario
-│       ├── ai_chat.rs                # IA real: Cosxamix u Ollama → GPT → Gemini → Claude, con caída a plantilla
-│       ├── rng.rs                    # Aleatoriedad barata (xorshift64*) para frases y mezclas
-│       ├── conversations.rs          # Conversaciones de la IA + perfiles de estilo de usuario y grupo (SQLite)
-│       ├── subbots.rs                # SubBot Manager — cuotas, estado, hot-reload de config
-│       ├── metrics.rs                # Contadores atómicos (writes/reads/bytes/snapshots)
-│       ├── tasks.rs                  # Tareas de fondo: auto-snapshot, limpieza periódica
-│       ├── analytics.rs              # Dashboard agregado (GET /analytics)
-│       └── alerts.rs                 # Webhooks Discord-compatibles en eventos del watchdog
+│       ├── main.rs                   # Arranque, rutas y cierre ordenado
+│       ├── routes.rs                 # Los handlers de la sesión y el estado compartido
+│       ├── tasks.rs                  # Tareas de fondo: snapshots, limpiezas, watchdog
+│       ├── http/                     # Servidor y cliente HTTP/1.1 propios, la API key
+│       ├── session/                  # SQLite, snapshots, sellado, Bad MAC, sub-bots, seudónimos
+│       ├── guard/                    # Antiban, límites por persona, antirrobo, números tapados
+│       ├── ai/                       # Clasificador, personalidad, memoria, conversaciones
+│       ├── media/                    # PNG, JPEG, GIF, SVG, fuentes, stickers, Anime4K
+│       ├── nn/                       # Redes neuronales: lector de ONNX y convoluciones (Winograd)
+│       ├── games/                    # Economía (Ada/SPARK), montos, simulador de la arena
+│       └── util/                     # Registros, fechas, base64, hilos, mapa concurrente
 ├── web/                               # Panel web — React + Vite + Tailwind + TanStack
 │   └── src/routes/                   # login, subbots, groups, admin (TanStack Router)
 ├── docs/
@@ -1069,7 +1069,7 @@ Sí. El tracking de delivery también funciona con Business. Sin embargo, funcio
 <details>
 <summary><b>¿Los datos de usuarios se pierden al reiniciar?</b></summary>
 
-No. `core/persistence.ts` guarda todo en `data/`: los usuarios en `users.aof` y los grupos en `groups.aof` (logs append-only de `strenor`, donde solo se escribe lo que cambió), y clanes/inventario en JSON. Se carga automáticamente al iniciar. Para ver o respaldar el padrón de usuarios en formato legible: `npm run users:export`.
+No. `core/persistence.ts` guarda todo en `data/`: los usuarios en `users.aof` y los grupos en `groups.aof` (logs append-only de `strenor`, donde solo se escribe lo que cambió), y los inventarios y clanes en `rpg.aof`. Se carga automáticamente al iniciar. Para ver o respaldar el padrón de usuarios en formato legible: `npm run users:export`.
 
 </details>
 

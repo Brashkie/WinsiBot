@@ -4,9 +4,9 @@ import {
   isOnCooldown, setCooldown, getCooldownLeft, fmtCooldown,
 } from '@core/events.js'
 import { cambiarSaldos } from '@core/economy.js'
-import { textoDeMotivo } from '@lib/ledger.js'
-import { safeSend, sendCritical } from '@lib/media_sender.js'
-import { montoDe } from '@lib/amount.js'
+import { textoDeMotivo } from '@lib/games/ledger.js'
+import { safeSend, sendCritical } from '@lib/whatsapp/media_sender.js'
+import { montoDe } from '@lib/games/amount.js'
 
 const CD = 20_000  // 20s entre tiradas
 

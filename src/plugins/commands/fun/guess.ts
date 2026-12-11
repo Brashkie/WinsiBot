@@ -1,5 +1,5 @@
 import type { Command } from '../../../types/index.js'
-import { DrawGuessManager, type DrawCategory } from '@lib/drawguess.js'
+import { DrawGuessManager, type DrawCategory } from '@lib/games/drawguess.js'
 
 const CATEGORIES = new Set<DrawCategory>([
   'animales', 'tecnología', 'comida', 'naturaleza', 'objetos', 'profesiones', 'deportes', 'países',

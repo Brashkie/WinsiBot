@@ -6,29 +6,29 @@ import {
   isOnCooldown, setCooldown, getCooldownLeft, fmtCooldown,
 } from '@core/events.js'
 import { cobrarReservando } from '@core/economy.js'
-import { textoDeMotivo } from '@lib/ledger.js'
+import { textoDeMotivo } from '@lib/games/ledger.js'
 import {
   elegirCria,
   NIVEL_MIN as CRIA_NIVEL_MIN, COSTO_ORO as CRIA_COSTO_ORO,
   COSTO_DINERO as CRIA_COSTO_DINERO, ESPERA as CRIA_ESPERA,
-} from '@lib/breeding.js'
-import { aplicarExp } from '@lib/dragonLevel.js'
+} from '@lib/games/breeding.js'
+import { aplicarExp } from '@lib/games/dragonLevel.js'
 import {
   companeroDe, esCompanero, ganadoHoy, TOPE_DIA,
   CUIDADOS, cuidar, restante, atendidos, type Cuidado,
-} from '@lib/companion.js'
+} from '@lib/games/companion.js'
 import {
   getDragons, findDragon, pickRandomDragon,
   imageForStage, videoForStage,
   goldPerMinute, pendingGold, translatedDesc, generateEggShakeVideo, transcodeToMp4,
   HATCH_COST_MONEY, FEED_EXP, feedCostOro,
   STAGE3_LEVEL,
-} from '@lib/dragoncity.js'
-import { downloadBuffer } from '@lib/downloader.js'
-import { safeSend } from '@lib/media_sender.js'
-import { tx, type Idioma } from '@lib/i18n.js'
+} from '@lib/games/dragoncity.js'
+import { downloadBuffer } from '@lib/media/downloader.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
+import { tx, type Idioma } from '@lib/util/i18n.js'
 
-// Los textos, en los tres idiomas (ver @lib/i18n.ts). Los subcomandos
+// Los textos, en los tres idiomas (ver @lib/util/i18n.ts). Los subcomandos
 // (`hatch`, `feed`, `cuidar`…) no se traducen: son lo que hay que escribir.
 const T = {
   adulto:      { es: 'Adulto', en: 'Adult', pt: 'Adulto' },

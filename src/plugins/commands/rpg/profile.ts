@@ -1,11 +1,11 @@
 import type { Command } from '../../../types/index.js'
-import { saludDe } from '@lib/health.js'
+import { saludDe } from '@lib/games/health.js'
 import { getUserData, getUserClan, expForLevel, userData } from '@core/events.js'
 import { getUserInventory } from './rollwaifu.js'
-import { safeSend } from '@lib/media_sender.js'
-import { tx, type Idioma } from '@lib/i18n.js'
-import { tarjetaPerfil, type Etiquetas } from '@lib/profileCard.js'
-import { downloadBuffer } from '@lib/downloader.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
+import { tx, type Idioma } from '@lib/util/i18n.js'
+import { tarjetaPerfil, type Etiquetas } from '@lib/media/profileCard.js'
+import { downloadBuffer } from '@lib/media/downloader.js'
 import { logger } from '@core/logger.js'
 
 const bar = (cur: number, max: number, len = 10) => {

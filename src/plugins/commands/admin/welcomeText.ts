@@ -1,8 +1,8 @@
 import type { Command, BotContext } from '../../../types/index.js'
 import { getGroupConfig } from '@core/events.js'
 import { textoDe } from '@core/events/welcome.js'
-import { safeSend, sendWithMedia } from '@lib/media_sender.js'
-import { tx } from '@lib/i18n.js'
+import { safeSend, sendWithMedia } from '@lib/whatsapp/media_sender.js'
+import { tx } from '@lib/util/i18n.js'
 
 // El texto de bienvenida y de despedida de cada grupo. welcome.ts los usaba
 // desde siempre (sWelcome, sBye), pero no había comando para escribirlos: todos

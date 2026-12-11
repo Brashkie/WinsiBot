@@ -4,8 +4,8 @@ import {
   isOnCooldown, getCooldownLeft, fmtCooldown,
 } from '@core/events.js'
 import { cobrarConCooldown } from '@core/economy.js'
-import { textoDeMotivo } from '@lib/ledger.js'
-import { randomNumber as rand, randomChoice as pick } from '@lib/utils.js'
+import { textoDeMotivo } from '@lib/games/ledger.js'
+import { randomNumber as rand, randomChoice as pick } from '@lib/util/utils.js'
 
 const CD = 10 * 60_000  // 10 min
 

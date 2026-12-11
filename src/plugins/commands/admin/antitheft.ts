@@ -1,10 +1,10 @@
 import type { Command } from '../../../types/index.js'
-import { safeSend } from '@lib/media_sender.js'
-import { destinoDe } from '@lib/targets.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
+import { destinoDe } from '@lib/whatsapp/targets.js'
 import { getGroupConfig, setGroupConfig } from '@core/events/index.js'
 import { getGroupMetadata } from '@core/groupCache.js'
 import { aliasDelBot, esGuardian, protegidosDe } from '@core/events/antitheft.js'
-import { MAX_PROTEGIDOS, aliasDe, esLaMisma, type Participante } from '@lib/groupGuard.js'
+import { MAX_PROTEGIDOS, aliasDe, esLaMisma, type Participante } from '@lib/whatsapp/groupGuard.js'
 
 const command: Command = {
   name:        'antirrobo',

@@ -1,6 +1,6 @@
 import type { Command } from '../../../types/index.js'
-import { safeSend } from '@lib/media_sender.js'
-import { tx } from '@lib/i18n.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
+import { tx } from '@lib/util/i18n.js'
 
 // #getpic: la foto de perfil de alguien (mencionado, citado, o la tuya), en
 // grande. WhatsApp no la da si la persona la tiene oculta para quien pregunta.

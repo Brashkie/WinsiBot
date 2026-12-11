@@ -1,12 +1,12 @@
 import type { Command } from '../../../types/index.js'
 import { logger } from '@core/logger.js'
-import { safeSend } from '@lib/media_sender.js'
-import { Mesas, nuevoJugador, type JugadorPrivado } from '@lib/privateGame.js'
-import { historiaIA } from '@lib/nativeBridge.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
+import { Mesas, nuevoJugador, type JugadorPrivado } from '@lib/games/privateGame.js'
+import { historiaIA } from '@lib/api/nativeBridge.js'
 import {
   type Fragmento, MIN_JUGADORES, MAX_JUGADORES, MAX_CARACTERES,
   turnosTotales, turnoDe, loQueVe, limpiar, relato, textoPlano,
-} from '@lib/story.js'
+} from '@lib/games/story.js'
 import { acreditar } from '@core/economy.js'
 
 // El teléfono descompuesto: ver story.ts para por qué se juega por privado.

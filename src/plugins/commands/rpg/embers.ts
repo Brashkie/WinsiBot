@@ -3,7 +3,7 @@ import {
   getUserData, patchUserData,
   isOnCooldown, setCooldown, getCooldownLeft, fmtCooldown,
 } from '@core/events.js'
-import { randomNumber as rand, randomChoice as pick } from '@lib/utils.js'
+import { randomNumber as rand, randomChoice as pick } from '@lib/util/utils.js'
 
 const CD = 3 * 60 * 60_000 // 3h — fuente principal y más confiable de BrasEmbers
 

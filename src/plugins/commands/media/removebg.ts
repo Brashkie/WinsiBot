@@ -1,8 +1,8 @@
 import type { Command } from '../../../types/index.js'
-import { vision } from '@lib/nativeBridge.js'
+import { vision } from '@lib/api/nativeBridge.js'
 
-import { sleep } from '@lib/utils.js'
-import { imagenDelMensaje } from '@lib/messages.js'
+import { sleep } from '@lib/util/utils.js'
+import { imagenDelMensaje } from '@lib/whatsapp/messages.js'
 
 const command: Command = {
   name: 'removebg',

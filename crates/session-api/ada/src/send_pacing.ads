@@ -1,7 +1,7 @@
 --  El ritmo de salida de cada cuenta (antiban): cuándo sale el próximo envío.
 --
 --  El historial, los contactos en espera y el archivo siguen en Rust
---  (src/antiban.rs). Lo que está aquí es la decisión: dado el historial de
+--  (src/guard/antiban.rs). Lo que está aquí es la decisión: dado el historial de
 --  envíos de las últimas 24 h, la pausa sorteada y la política, en qué
 --  instante sale este envío, o si se rechaza. GNATprove demuestra, para toda
 --  entrada:

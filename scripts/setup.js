@@ -45,10 +45,6 @@ async function main() {
   // Python ya no es un paso: salió del proyecto en la 8.15.0.
 
   // 2. npm install
-  if (TERMUX) {
-    console.log('\n  ℹ️  Termux detectado — cbor-x intenta compilar su parte nativa; si no puede, usa JavaScript.')
-    console.log('     Para que compile: pkg install clang make pkg-config\n')
-  }
   step('Dependencias Node.js ...')
   const npmR = run('npm install --prefer-offline --loglevel=error')
   if (npmR.status !== 0) {

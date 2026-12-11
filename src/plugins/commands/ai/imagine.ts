@@ -1,8 +1,8 @@
 import type { Command } from '../../../types/index.js'
-import { imagen } from '@lib/openai.js'
+import { imagen } from '@lib/ai/openai.js'
 import { config } from '@config'
-import { aIngles, imagenLocal } from '@lib/localImage.js'
-import { convertirImagen } from '@lib/imageApi.js'
+import { aIngles, imagenLocal } from '@lib/media/localImage.js'
+import { convertirImagen } from '@lib/media/imageApi.js'
 
 // Primero en esta máquina, sin API (SD-Turbo en Cosxamix, ver localImage.ts);
 // si no hay modelo de imágenes, DALL-E 3 con la clave de OpenAI, como antes.

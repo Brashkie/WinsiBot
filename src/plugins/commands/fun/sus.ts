@@ -1,5 +1,5 @@
 import type { Command } from '../../../types/index.js'
-import { downloadBuffer } from '@lib/downloader.js'
+import { downloadBuffer } from '@lib/media/downloader.js'
 
 const FRASES = [
   '◆ *{name}* fue visto cerca del cuerpo... muy sospechoso',
@@ -25,7 +25,7 @@ const GIFS = [
   'https://f.top4top.io/m_3518hmrom1.mp4',
 ]
 
-import { sleep } from '@lib/utils.js'
+import { sleep } from '@lib/util/utils.js'
 
 const command: Command = {
   name: 'sus',

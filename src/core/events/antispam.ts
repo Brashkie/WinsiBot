@@ -1,7 +1,7 @@
 import type { WASocket } from '@whiskeysockets/baileys'
 import { getGroupConfig } from './index.js'
-import { analyzeIntent } from '@lib/nativeBridge.js'
-import { getNumber } from '@lib/jid_utils.js'
+import { analyzeIntent } from '@lib/api/nativeBridge.js'
+import { getNumber } from '@lib/whatsapp/jid_utils.js'
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  antispam — ventana deslizante + Rust NLP (spam/nonsense)
@@ -59,7 +59,7 @@ function resetStrikes(key: string): void {
  * Lo resuelve `/nlp/fast` de Rust; si no hay respuesta cae a la regex local,
  * que es el motivo por el que el respaldo a Python se quitó en la 8.11.0 — ese
  * respaldo devolvía siempre un objeto válido y hacía que esta regex no se
- * evaluara nunca (ver analyzeIntent en lib/nativeBridge.ts).
+ * evaluara nunca (ver analyzeIntent en lib/api/nativeBridge.ts).
  */
 export async function isContentSpam(text: string): Promise<boolean> {
   try {

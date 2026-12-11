@@ -1,6 +1,6 @@
 import type { Command } from '../../../types/index.js'
-import { safeSend } from '@lib/media_sender.js'
-import { sessionClient } from '@lib/session.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
+import { sessionClient } from '@lib/api/session.js'
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  #antiban — el ritmo de salida del bot, y terminar su calentamiento.

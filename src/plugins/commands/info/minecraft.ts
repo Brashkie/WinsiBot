@@ -1,6 +1,6 @@
 import type { Command } from '../../../types/index.js'
-import { safeSend } from '@lib/media_sender.js'
-import axios from 'axios'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
+import { web } from '@lib/util/web.js'
 
 // ─── Minecraft Java Edition — UUID + Crafatar ──────────────────────────────
 // Sin API key: Mojang y Crafatar son públicas. Resuelve UUID por nombre de
@@ -11,7 +11,7 @@ async function getUUID(username: string): Promise<string | null> {
   if (!clean) return null
 
   try {
-    const res = await axios.get(
+    const res = await web.get(
       `https://api.mojang.com/users/profiles/minecraft/${encodeURIComponent(clean)}`,
       { timeout: 10_000, validateStatus: () => true },
     )
@@ -19,7 +19,7 @@ async function getUUID(username: string): Promise<string | null> {
   } catch { /* probar fallback */ }
 
   try {
-    const res = await axios.get(
+    const res = await web.get(
       `https://minecraftuuid.com/api/?username=${encodeURIComponent(clean)}`,
       { timeout: 10_000, validateStatus: () => true },
     )

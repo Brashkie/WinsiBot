@@ -1,9 +1,9 @@
 import type { Command } from '../../../types/index.js'
-import { safeSend } from '@lib/media_sender.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
 import { getUserData, patchUserData } from '@core/events.js'
 import { cobrarReservando } from '@core/economy.js'
-import { textoDeMotivo } from '@lib/ledger.js'
-import { BUSINESSES, findBusiness, pendingIncome } from '@lib/business.js'
+import { textoDeMotivo } from '@lib/games/ledger.js'
+import { BUSINESSES, findBusiness, pendingIncome } from '@lib/whatsapp/business.js'
 
 const command: Command = {
   name:        'business',

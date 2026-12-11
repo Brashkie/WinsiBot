@@ -59,42 +59,6 @@ async function atomicWrite(path: string, data: string): Promise<void> {
   return thisWrite
 }
 
-// ─── Escribir solo si el contenido cambió ─────────────────────────────────────
-// startAutoSave() llamaba saveAll() cada 30s pase lo que pase, así que los
-// ~2.6 MB de users+groups+inventory+clans se reserializaban Y reescribían
-// enteros aunque nadie hubiera tocado nada: 7.2 GB al día contra el disco, la
-// mayoría idénticos al byte anterior. En Termux/Android eso es desgaste de
-// flash a cambio de nada.
-//
-// El descarte se hace por hash del contenido, no con un flag markDirty()
-// manual: userData se muta en 111 sitios y muchos lo hacen sobre el objeto
-// que devuelve getUserData() (`user.exp += ...` en xp.ts, por ejemplo), sin
-// pasar por setUserData(). Un flag habría que acordarse de levantarlo en cada
-// uno de esos sitios, y olvidarse en uno solo significa perder datos en
-// silencio. Comparar el contenido no puede equivocarse: si cambió, se escribe.
-//
-// Lo que se ahorra es el I/O (~80 ms de los ~99 ms del ciclo), no el
-// JSON.stringify — hay que serializar igual para saber si cambió. El hash de
-// los 2.6 MB cuesta ~8 ms.
-//
-// Sin inicializar los hashes al cargar a propósito: el primer guardado tras
-// arrancar siempre escribe, y así quedan persistidos los campos que loadUsers()
-// /loadGroups() rellenan con los defaults nuevos al mezclar.
-const _lastHash = new Map<string, string>()
-
-async function writeIfChanged(path: string, data: string): Promise<boolean> {
-  const hash = createHash('sha1').update(data).digest('hex')
-  // El existsSync no es paranoia gratuita: sin él, si el archivo desaparece
-  // del disco con el bot corriendo (borrado a mano, limpieza de data/, un
-  // backup mal hecho), el hash en memoria seguiría diciendo "sin cambios" y
-  // no se regeneraría nunca — y al morir el proceso esos datos ya no están en
-  // ningún lado. Antes de este cambio se reescribía solo a los 30s.
-  if (_lastHash.get(path) === hash && existsSync(path)) return false
-  await atomicWrite(path, data)
-  _lastHash.set(path, hash)
-  return true
-}
-
 // ─── Store de usuarios (log de deltas) ───────────────────────────────────────
 // users.json eran 2.2 MB reescritos ENTEROS cada 30s. Como xp.ts da XP en cada
 // mensaje, en horas activas siempre había algún cambio, así que el hash de
@@ -166,6 +130,36 @@ function groupStore(): Strenor {
   }
   return _groupStore
 }
+
+// ─── Inventario y clanes (log de deltas) ─────────────────────────────────────
+// Hasta la 9.5 eran inventory.json (120 KB) y clans.json, reescritos enteros
+// cada vez que alguien reclamaba un personaje. Ahora van a un log propio: cada
+// inventario es una clave (`inv:<jid>`) y los clanes, que son pocos, una sola
+// (`clans`). Las listas del inventario se mutan en su sitio (push/splice en
+// rollwaifu), así que se compara por hash como con los usuarios, pero solo se
+// escribe lo que cambió.
+const RPG_AOF    = `${DIR}/rpg.aof`
+const INV_JSON   = `${DIR}/inventory.json`
+const CLANS_JSON = `${DIR}/clans.json`
+const INV_PREFIX = 'inv:'
+const CLANS_KEY  = 'clans'
+
+const _invHash = new Map<string, string>()
+let _clansHash: string | null = null
+let _rpgStore: Strenor | null = null
+
+function rpgStore(): Strenor {
+  if (!_rpgStore) {
+    _rpgStore = new Strenor({ aof: RPG_AOF })
+    const rec = _rpgStore.recovery
+    if (rec?.truncated) {
+      logger.warn(`Persistence: cola del log de inventarios truncada — ${rec.applied} registros aplicados`)
+    }
+  }
+  return _rpgStore
+}
+
+const clansJson = () => JSON.stringify({ clans: Object.fromEntries(clanData), userClan: Object.fromEntries(userClan) })
 
 function maybeCompactUsers(store: Strenor): void {
   const size = store.aofSize()
@@ -325,13 +319,32 @@ async function migrateGroupsFromJson(store: Strenor): Promise<void> {
 }
 
 async function loadInventory(): Promise<void> {
-  const path = `${DIR}/inventory.json`
-  if (!existsSync(path)) return
   try {
+    const store = rpgStore()
     const inv = await getInventory()
-    const raw: Record<string, any[]> = JSON.parse(await readFile(path, 'utf-8'))
-    for (const [jid, chars] of Object.entries(raw)) {
-      inv.set(jid, chars)
+    const keys = store.keys().filter(k => k.startsWith(INV_PREFIX))
+    if (keys.length === 0 && existsSync(INV_JSON)) {
+      // Primer arranque con el log: sembrarlo desde inventory.json, que queda
+      // como inventory.json.migrated (no se borra).
+      const raw: Record<string, any[]> = JSON.parse(await readFile(INV_JSON, 'utf-8'))
+      store.batch(() => {
+        for (const [jid, chars] of Object.entries(raw)) {
+          inv.set(jid, chars)
+          const json = JSON.stringify(chars)
+          store.setString(`${INV_PREFIX}${jid}`, json)
+          _invHash.set(jid, sha1(json))
+        }
+      })
+      await rename(INV_JSON, `${INV_JSON}.migrated`)
+      logger.info(`Persistence: ${inv.size} inventarios migrados a ${RPG_AOF}`)
+    } else {
+      for (const key of keys) {
+        const json = store.getString(key)
+        if (!json) continue
+        const jid = key.slice(INV_PREFIX.length)
+        inv.set(jid, JSON.parse(json))
+        _invHash.set(jid, sha1(json))
+      }
     }
     // Reconstruye el índice de exclusividad por grupo desde el inventario
     // recién cargado — sin esto, tras reiniciar el bot los personajes ya
@@ -339,24 +352,39 @@ async function loadInventory(): Promise<void> {
     _rebuildGroupClaims?.()
     logger.info(`Persistence: ${inv.size} inventarios cargados`)
   } catch (err) {
-    logger.error({ err }, 'Persistence: error cargando inventory.json')
+    logger.error({ err }, 'Persistence: error cargando los inventarios')
   }
 }
 
 async function loadClans(): Promise<void> {
-  const path = `${DIR}/clans.json`
-  if (!existsSync(path)) return
   try {
-    const raw = JSON.parse(await readFile(path, 'utf-8'))
+    const store = rpgStore()
+    let json = store.getString(CLANS_KEY)
+    let migrado = false
+    if (json == null && existsSync(CLANS_JSON)) {
+      json = await readFile(CLANS_JSON, 'utf-8')
+      migrado = true
+    }
+    if (json == null) return
+    const raw = JSON.parse(json)
     for (const [tag, clan] of Object.entries(raw.clans ?? {})) {
       clanData.set(tag, clan as any)
     }
     for (const [jid, tag] of Object.entries(raw.userClan ?? {})) {
       userClan.set(jid, tag as string)
     }
+    if (migrado) {
+      const actual = clansJson()
+      store.setString(CLANS_KEY, actual)
+      _clansHash = sha1(actual)
+      await rename(CLANS_JSON, `${CLANS_JSON}.migrated`)
+      logger.info(`Persistence: clanes migrados a ${RPG_AOF}`)
+    } else {
+      _clansHash = sha1(clansJson())
+    }
     logger.info(`Persistence: ${clanData.size} clanes cargados`)
   } catch (err) {
-    logger.error({ err }, 'Persistence: error cargando clans.json')
+    logger.error({ err }, 'Persistence: error cargando los clanes')
   }
 }
 
@@ -416,27 +444,43 @@ async function saveGroups(): Promise<void> {
 async function saveInventory(): Promise<void> {
   try {
     const inv = await getInventory()
-    await writeIfChanged(
-      `${DIR}/inventory.json`,
-      JSON.stringify(Object.fromEntries(inv)),
-    )
+    const store = rpgStore()
+    store.batch(() => {
+      for (const [jid, chars] of inv) {
+        const json = JSON.stringify(chars)
+        const hash = sha1(json)
+        if (_invHash.get(jid) === hash) continue
+        store.setString(`${INV_PREFIX}${jid}`, json)
+        _invHash.set(jid, hash)
+      }
+      // Bajas: un inventario que ya no está en el mapa se borra del log.
+      for (const jid of _invHash.keys()) {
+        if (inv.has(jid)) continue
+        store.del(`${INV_PREFIX}${jid}`)
+        _invHash.delete(jid)
+      }
+    })
+    maybeCompactRpg(store)
   } catch (err) {
-    logger.error({ err }, 'Persistence: error guardando inventory.json')
+    logger.error({ err }, 'Persistence: error guardando los inventarios')
   }
 }
 
 async function saveClans(): Promise<void> {
   try {
-    await writeIfChanged(
-      `${DIR}/clans.json`,
-      JSON.stringify({
-        clans:    Object.fromEntries(clanData),
-        userClan: Object.fromEntries(userClan),
-      }),
-    )
+    const json = clansJson()
+    const hash = sha1(json)
+    if (hash === _clansHash) return
+    rpgStore().setString(CLANS_KEY, json)
+    _clansHash = hash
   } catch (err) {
-    logger.error({ err }, 'Persistence: error guardando clans.json')
+    logger.error({ err }, 'Persistence: error guardando los clanes')
   }
+}
+
+function maybeCompactRpg(store: Strenor): void {
+  const vivos = _invHash.size * 600 + 4096
+  if (store.aofSize() > Math.max(COMPACT_MIN_BYTES, vivos * COMPACT_FACTOR)) store.compact()
 }
 
 // ─── Auto-guardado periódico ──────────────────────────────────────────────────
@@ -460,4 +504,4 @@ export function stopAutoSave(): void {
 // completo, y 'exit' corre siempre al final sin importar cómo salió el proceso.
 // Con fsync desactivado los writes ya están en manos del SO al volver de set(),
 // así que un crash del proceso no pierde nada aunque no se llegue a cerrar.
-process.once('exit', () => { _userStore?.close(); _groupStore?.close() })
+process.once('exit', () => { _userStore?.close(); _groupStore?.close(); _rpgStore?.close() })

@@ -1,6 +1,6 @@
 import { setAnticall } from '@core/events/anticall.js'
 import { getGroupConfig, setGroupConfig } from '@core/events/index.js'
-import { ARG_ALIASES, GROUPS, OPTIONS } from '@lib/groupToggles.js'
+import { ARG_ALIASES, GROUPS, OPTIONS } from '@lib/whatsapp/groupToggles.js'
 import type { Command } from '../../../types/index.js'
 
 // ─── Helper: panel completo ───────────────────────────────────────────────────

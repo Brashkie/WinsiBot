@@ -23,8 +23,8 @@ import {
   RESTAURAR_AFECTADO,
   REVOCAR_ENLACE,
   tipoDe,
-} from '@lib/groupGuard.js'
-import { rustHttp } from '@lib/rustHttp.js'
+} from '@lib/whatsapp/groupGuard.js'
+import { rustHttp } from '@lib/api/rustHttp.js'
 import type { WASocket } from '@whiskeysockets/baileys'
 import { type GroupConfig, getGroupConfig } from './index.js'
 

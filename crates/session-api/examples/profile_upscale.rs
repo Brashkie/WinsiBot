@@ -15,8 +15,10 @@
 //!   cargo run --release --example profile_upscale -- <imagen> [escala]
 
 use std::time::Instant;
+use winsibot_session_api::media::imaging as image;
 
-use winsibot_session_api::{jpeg, vision};
+use winsibot_session_api::media::jpeg;
+use winsibot_session_api::media::vision;
 
 /// Mediana de varias corridas: una sola medición en un portátil con turbo y
 /// otros procesos no dice gran cosa.
@@ -51,7 +53,7 @@ fn main() {
     // 2. El mismo redimensionado bicúbico que hace upscale().
     let rgba = img.to_rgba8();
     let (t_resize, ampliada) = medir(VUELTAS, || {
-        winsibot_session_api::resize::catmullrom_rgba(&rgba, w, h)
+        winsibot_session_api::media::resize::catmullrom_rgba(&rgba, w, h)
     });
 
     // 3. Codificar a JPEG una imagen del tamaño de salida, como el handler

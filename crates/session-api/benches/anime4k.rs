@@ -2,12 +2,13 @@
 //!
 //!   cargo bench -p winsibot-session-api --features native --bench anime4k
 //!
-//! Lo que gane acá es lo que va en `MEDIDO` de src/anime4k.rs. Sin la feature
+//! Lo que gane acá es lo que va en `MEDIDO` de src/media/anime4k.rs. Sin la feature
 //! `native` solo se mide Rust.
 
 use criterion::{black_box, criterion_group, criterion_main, Criterion};
 use image::RgbaImage;
-use winsibot_session_api::anime4k::{self, A4K_FUERZA_COLOR, A4K_FUERZA_GRADIENTE};
+use winsibot_session_api::media::anime4k::{self, A4K_FUERZA_COLOR, A4K_FUERZA_GRADIENTE};
+use winsibot_session_api::media::imaging as image;
 
 /// 1024x768: lo que procesa `#upscale` x2 sobre una foto de 512x384. Mitad
 /// ruido y mitad zonas planas, con el alfa ya cargado de luminancia.

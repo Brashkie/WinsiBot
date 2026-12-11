@@ -22,14 +22,14 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import type { WASocket } from '@whiskeysockets/baileys'
-import { rateLimiter } from '@lib/rateLimiter.js'
-import { completar } from '@lib/mentions.js'
-import { conMiniatura } from '@lib/mediaThumb.js'
-import { leerJid, tapar, type Numero } from '@lib/phoneGuard.js'
-import { esDueno } from '@lib/owner.js'
+import { rateLimiter } from '@lib/util/rateLimiter.js'
+import { completar } from '@lib/whatsapp/mentions.js'
+import { conMiniatura } from '@lib/media/mediaThumb.js'
+import { leerJid, tapar, type Numero } from '@lib/whatsapp/phoneGuard.js'
+import { esDueno } from '@lib/whatsapp/owner.js'
 import { config } from '@config'
 import { winsiStore } from './store.js'
-import { sessionClient } from '@lib/session.js'
+import { sessionClient } from '@lib/api/session.js'
 import { logger } from './logger.js'
 
 /** Marca para no envolver dos veces el mismo socket (p. ej. en reconexiones). */
@@ -52,11 +52,11 @@ export function wrapEgress(sock: WASocket, label = 'main'): WASocket {
   const limited: WASocket['sendMessage'] = (async (jid: any, content: any, options: any) => {
     const to = String(jid ?? '')
     // Un "@<número>" del texto que alguien mencionó, como mención de verdad:
-    // si no, WhatsApp muestra el número crudo (ver lib/mentions.ts).
+    // si no, WhatsApp muestra el número crudo (ver lib/whatsapp/mentions.ts).
     const conMenciones = completar(content)
     // El texto viaja con el turno: vuelve con los números que tiene, que Ada
     // encontró y tapó, sin una petición más. Mientras, la miniatura de una
-    // foto, para que Baileys no busque sharp (ver lib/mediaThumb.ts).
+    // foto, para que Baileys no busque sharp (ver lib/media/mediaThumb.ts).
     const texto = textoDe(conMenciones)
     const [numeros, conFoto] = await Promise.all([antibanTurn(label, to, texto?.valor), conMiniatura(conMenciones)])
     const seguro = texto ? protegerNumeros(conFoto, texto, numeros, to) : conFoto
@@ -132,7 +132,7 @@ function textoDe(content: any): { campo: 'text' | 'caption'; valor: string } | n
 }
 
 /**
- * El mensaje con los números de la gente tapados (ver lib/phoneGuard.ts).
+ * El mensaje con los números de la gente tapados (ver lib/whatsapp/phoneGuard.ts).
  *
  * No se tapan: en el privado con el owner, nada —los necesita para moderar—;
  * en cualquier privado, el número de quien lo recibe; y los mencionados de

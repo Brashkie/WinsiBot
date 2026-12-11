@@ -1,5 +1,5 @@
 import type { Command } from '../../../types/index.js'
-import axios from 'axios'
+import { web } from '@lib/util/web.js'
 
 const command: Command = {
   name: 'clima',
@@ -15,7 +15,7 @@ const command: Command = {
     }
 
     const url = `https://wttr.in/${encodeURIComponent(city)}?format=j1`
-    const res = await axios.get(url)
+    const res = await web.get(url)
     const d = res.data.current_condition[0]
     const area = res.data.nearest_area[0]
 

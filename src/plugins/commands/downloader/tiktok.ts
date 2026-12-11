@@ -1,6 +1,6 @@
 import type { Command } from '../../../types/index.js'
-import { downloadTikTok, downloadBuffer } from '@lib/downloader.js'
-import axios from 'axios'
+import { downloadTikTok, downloadBuffer } from '@lib/media/downloader.js'
+import { web } from '@lib/util/web.js'
 
 interface TikTokData {
   title?:  string
@@ -12,7 +12,7 @@ interface TikTokData {
 
 async function getTikTokInfo(url: string): Promise<TikTokData | null> {
   try {
-    const res = await axios.get(
+    const res = await web.get(
       `https://api.tiklydown.eu.org/api/download/v2?url=${encodeURIComponent(url)}`,
       { timeout: 15_000 }
     )

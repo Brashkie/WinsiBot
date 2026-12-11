@@ -1,9 +1,9 @@
 import type { Command } from '../../../types/index.js'
 import { getUserData } from '@core/events.js'
 import { moverSaldo } from '@core/economy.js'
-import { textoDeMotivo } from '@lib/ledger.js'
-import { safeSend, sendCritical } from '@lib/media_sender.js'
-import { montoDe } from '@lib/amount.js'
+import { textoDeMotivo } from '@lib/games/ledger.js'
+import { safeSend, sendCritical } from '@lib/whatsapp/media_sender.js'
+import { montoDe } from '@lib/games/amount.js'
 
 // Transferencia rápida de BrasCoins desde billetera
 // Uso: !pay <monto> @mencionar
@@ -58,7 +58,7 @@ const command: Command = {
 
     // La cuenta la decide Ada/SPARK en la Session API: se conserva el total,
     // nadie queda negativo ni pasa del último entero exacto, y si cambió el
-    // saldo en el medio no se aplica (ver lib/ledger.ts).
+    // saldo en el medio no se aplica (ver lib/games/ledger.ts).
     const r = await moverSaldo({
       origen:  { jid: sender, campo: 'money' },
       destino: { jid: target, campo: 'money' },
@@ -73,7 +73,7 @@ const command: Command = {
 
     // sendCritical: el dinero YA cambió de manos en las dos cuentas. Si el
     // proceso muere antes de que salga esta confirmación, el outbox la reenvía
-    // al arrancar — ver sendCritical en lib/media_sender.ts.
+    // al arrancar — ver sendCritical en lib/whatsapp/media_sender.ts.
     await sendCritical(sock, jid, {
       text: [
         `✧ Transferiste *¥${amount.toLocaleString()} CodPoints* a @${target.split('@')[0]}`,

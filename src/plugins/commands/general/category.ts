@@ -1,10 +1,10 @@
 import type { Command } from '../../../types/index.js'
 import { commandRegistry } from '../index.js'
-import { sendWithMedia } from '@lib/media_sender.js'
+import { sendWithMedia } from '@lib/whatsapp/media_sender.js'
 import { config } from '@config'
 import { CATEGORY_SYMBOLS } from './categorySymbols.js'
-import { t, nombreCategoria, aliasesPara } from '@lib/i18n.js'
-import { descripcion } from '@lib/i18nDescriptions.js'
+import { t, nombreCategoria, aliasesPara } from '@lib/util/i18n.js'
+import { descripcion } from '@lib/util/i18nDescriptions.js'
 
 /** Comandos únicos: el registro indexa nombre + alias, se deduplica por nombre. */
 const unique0 = () => [...new Map([...commandRegistry.values()].map(c => [c.name, c])).values()]

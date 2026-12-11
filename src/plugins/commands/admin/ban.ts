@@ -1,6 +1,6 @@
 import { getUserData } from '@core/events/index.js'
-import { getNumber } from '@lib/jid_utils.js'
-import { safeSend } from '@lib/media_sender.js'
+import { getNumber } from '@lib/whatsapp/jid_utils.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
 import type { Command } from '../../../types/index.js'
 
 const command: Command = {

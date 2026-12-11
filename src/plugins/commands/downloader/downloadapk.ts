@@ -1,5 +1,5 @@
 import type { Command } from '../../../types/index.js'
-import axios from 'axios'
+import { web } from '@lib/util/web.js'
 
 const command: Command = {
   name:        'downloadapk',
@@ -32,7 +32,7 @@ const command: Command = {
 
     let buffer: Buffer
     try {
-      const res = await axios.get<ArrayBuffer>(downloadUrl, {
+      const res = await web.get<ArrayBuffer>(downloadUrl, {
         responseType: 'arraybuffer',
         timeout:      60_000,
         headers: {

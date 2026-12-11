@@ -1,6 +1,6 @@
 //! anime4k.zig — el Sobel de Anime4K, vectorizado.
 //!
-//! Mismo cálculo que `gradiente_rust` en src/anime4k.rs, que es la referencia:
+//! Mismo cálculo que `gradiente_rust` en src/media/anime4k.rs, que es la referencia:
 //! los tests de Rust exigen que dé lo mismo BIT A BIT.
 //!
 //! De los tres kernels de Anime4K este es el único sin decisiones por píxel:

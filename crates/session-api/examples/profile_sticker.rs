@@ -6,7 +6,8 @@
 //! armada a partir de ella (la reducción grande, de casi 8 veces).
 
 use std::time::Instant;
-use winsibot_session_api::sticker;
+use winsibot_session_api::media::imaging as image;
+use winsibot_session_api::media::sticker;
 
 fn mediana(mut v: Vec<f64>) -> f64 {
     v.sort_by(f64::total_cmp);
@@ -22,7 +23,7 @@ fn medir(nombre: &str, b: &[u8]) {
         td.push(t.elapsed().as_secs_f64() * 1e3);
         let (w, h) = sticker::tamano(img.width(), img.height(), false);
         let t = Instant::now();
-        let r = winsibot_session_api::resize::catmullrom_rgba(&img, w, h);
+        let r = winsibot_session_api::media::resize::catmullrom_rgba(&img, w, h);
         tr.push(t.elapsed().as_secs_f64() * 1e3);
         let t = Instant::now();
         let webp = sticker::codificar_webp(&r, 50.0).unwrap();
@@ -48,7 +49,7 @@ fn medir(nombre: &str, b: &[u8]) {
 fn main() {
     println!(
         "plataforma: {}",
-        winsibot_session_api::platform::detect().summary()
+        winsibot_session_api::util::platform::detect().summary()
     );
     if let Some(ruta) = std::env::args().nth(1) {
         medir(
@@ -60,9 +61,9 @@ fn main() {
     let png = std::fs::read("media/WinsiBot.png").expect("media/WinsiBot.png");
     medir("PNG", &png);
     let img = image::load_from_memory(&png).unwrap().to_rgb8();
-    let jpeg = winsibot_session_api::jpeg::codificar(&img, 90);
+    let jpeg = winsibot_session_api::media::jpeg::codificar(&img, 90);
     medir("JPEG", &jpeg);
     let grande = image::imageops::resize(&img, 4000, 3000, image::imageops::FilterType::Triangle);
-    let jpeg = winsibot_session_api::jpeg::codificar(&grande, 90);
+    let jpeg = winsibot_session_api::media::jpeg::codificar(&grande, 90);
     medir("JPEG", &jpeg);
 }

@@ -1,5 +1,5 @@
 import type { Command } from '../../../types/index.js'
-import axios from 'axios'
+import { web } from '@lib/util/web.js'
 import { resolveTarget, fmt } from './_resolve.js'
 
 const BASE  = 'https://raw.githubusercontent.com/Brashkie/module/main/download/anime/vid/role/cry'
@@ -23,7 +23,7 @@ const command: Command = {
 
     const n   = String(Math.floor(Math.random() * TOTAL) + 1).padStart(6, '0')
     const url = `${BASE}/${n}.mp4`
-    const res = await axios.get<ArrayBuffer>(url, { responseType: 'arraybuffer', timeout: 15_000 })
+    const res = await web.get<ArrayBuffer>(url, { responseType: 'arraybuffer', timeout: 15_000 })
 
     await sock.sendMessage(jid, {
       video:       Buffer.from(res.data),

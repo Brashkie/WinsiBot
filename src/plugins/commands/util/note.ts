@@ -1,10 +1,10 @@
 import type { Command } from '../../../types/index.js'
-import { safeSend } from '@lib/media_sender.js'
-import { fechaHoraLocal } from '@lib/utils.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
+import { fechaHoraLocal } from '@lib/util/utils.js'
 import { winsiStore } from '@core/store.js'
 import {
   MAX_NOTAS, MAX_TEXTO, nombreDeNota, notasDe, leerNota, guardarNota, borrarNota,
-} from '@lib/groupNotes.js'
+} from '@lib/whatsapp/groupNotes.js'
 
 // Ver groupNotes.ts. `#reglas` es un atajo de `#nota reglas`.
 

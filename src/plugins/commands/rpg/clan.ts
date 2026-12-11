@@ -4,13 +4,13 @@ import {
   getUserClan, createClan, joinClan, leaveClan, getClan, clanData,
 } from '@core/events.js'
 import { cambiarSaldos } from '@core/economy.js'
-import { textoDeMotivo } from '@lib/ledger.js'
+import { textoDeMotivo } from '@lib/games/ledger.js'
 import {
   ClanManager,
   type ClanRank,
   TERRITORIES,
-} from '@lib/clan.js'
-import { montoDe } from '@lib/amount.js'
+} from '@lib/games/clan.js'
+import { montoDe } from '@lib/games/amount.js'
 
 const RANKS: ClanRank[] = ['miembro', 'élite', 'coleader']
 

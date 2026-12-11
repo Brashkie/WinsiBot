@@ -51,8 +51,7 @@ if (deps) {
   // --deps: cada dependencia de terceros sola, en el orden del arranque. Sirve
   // para saber qué pesa; NO es lo que carga el bot, que puede no tocar alguna.
   for (const dep of [
-    '@whiskeysockets/baileys', 'pino', 'ansimax', 'axios', 'cbor-x', 'hono', 'ws',
-    'htmlparser2', 'css-select', '@brashkie/signalis-core',
+    '@whiskeysockets/baileys', 'pino', 'ansimax', 'ws', 'strenor', '@brashkie/signalis-core',
   ]) {
     try {
       await step(dep, () => import(dep))
@@ -74,12 +73,6 @@ await step('todos los comandos (loadCommands)', async () => {
   await loadCommands()
 })
 const arranque = prev
-
-if (!deps) {
-  // Lo que se carga AL USARSE y no al arrancar. Si cuesta algo acá, es que el
-  // arranque no lo había cargado: eso es lo que se ahorra quien no lo usa.
-  await step('↳ después: htmlparser2 + css-select (al primer #rule34video)', () => Promise.all([import('htmlparser2'), import('css-select')]))
-}
 
 console.log()
 console.log('  pieza                                         +RSS MB  +heap MB  +ext MB      ms')

@@ -1,5 +1,5 @@
 import type { Command } from '../../../types/index.js'
-import axios from 'axios'
+import { web } from '@lib/util/web.js'
 
 interface DeezerTrack {
   title?:    string
@@ -35,7 +35,7 @@ const command: Command = {
       return
     }
 
-    const res = await axios.get<DeezerResponse>('https://api.deezer.com/search', {
+    const res = await web.get<DeezerResponse>('https://api.deezer.com/search', {
       params:  { q: query, limit: 1 },
       timeout: 10_000,
     }).catch(() => null)

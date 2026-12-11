@@ -1,7 +1,7 @@
 import type { WASocket, WAMessage } from '@whiskeysockets/baileys'
 import { downloadMediaMessage } from '@whiskeysockets/baileys'
 import { getGroupConfig } from './index.js'
-import { getNumber } from '@lib/jid_utils.js'
+import { getNumber } from '@lib/whatsapp/jid_utils.js'
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  antiviewonce — reenvía medios de "ver una vez" cuando viewonce=ON

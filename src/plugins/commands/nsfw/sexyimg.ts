@@ -1,6 +1,6 @@
 import type { Command } from '../../../types/index.js'
 import { getGroupConfig, getUserData, chargeEmbers } from '@core/events.js'
-import axios from 'axios'
+import { web } from '@lib/util/web.js'
 import { USER_AGENT } from '@config'
 
 const IMAGES_URL = 'https://raw.githubusercontent.com/Brashkie/module/refs/heads/main/nsfw/image/sexy.json'
@@ -30,7 +30,7 @@ const command: Command = {
       return
     }
 
-    const images = await axios.get<string[]>(IMAGES_URL, {
+    const images = await web.get<string[]>(IMAGES_URL, {
       headers: { 'User-Agent': USER_AGENT },
       timeout: 15_000,
     }).then(r => r.data).catch(() => null)

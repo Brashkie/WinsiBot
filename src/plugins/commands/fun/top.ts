@@ -1,5 +1,5 @@
 import type { Command } from '../../../types/index.js'
-import { randomChoice } from '@lib/utils.js'
+import { randomChoice } from '@lib/util/utils.js'
 
 const EMOJIS = [
   '🤓','😅','😂','😳','😎','🥵','😱','🤑','🙄','💩',

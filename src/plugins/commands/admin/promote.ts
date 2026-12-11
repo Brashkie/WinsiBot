@@ -1,6 +1,6 @@
 import type { Command } from '../../../types/index.js'
-import { safeSend } from '@lib/media_sender.js'
-import { destinoDe, resultadoDe } from '@lib/targets.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
+import { destinoDe, resultadoDe } from '@lib/whatsapp/targets.js'
 
 const command: Command = {
   name:        'promote',

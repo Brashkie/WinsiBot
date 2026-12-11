@@ -1,5 +1,5 @@
 import type { Command } from '../../../types/index.js'
-import { safeSend } from '@lib/media_sender.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
 import { tmpdir } from 'node:os'
 import { existsSync, readdirSync, statSync, unlinkSync, rmdirSync } from 'node:fs'
 import { join } from 'node:path'

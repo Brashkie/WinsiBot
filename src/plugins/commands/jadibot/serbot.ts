@@ -6,8 +6,8 @@ import {
   downloadMediaMessage,
   DisconnectReason,
 } from '@whiskeysockets/baileys'
-import { useMultiFileAuthStateCBOR } from '@lib/authStateCbor.js'
-import { safeSend } from '@lib/media_sender.js'
+import { useMultiFileAuthStateCBOR } from '@lib/whatsapp/authStateCbor.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
 import { alreadyProcessed } from '@core/dedup.js'
 import { wrapEgress } from '@core/egress.js'
 import { handleMessage } from '@core/handler.js'
@@ -16,11 +16,11 @@ import { logger } from '@core/logger.js'
 import { config } from '@config'
 import { color, themes } from 'ansimax'
 import pino from 'pino'
-import { qrPng } from '@lib/qr.js'
+import { qrPng } from '@lib/media/qr.js'
 import path from 'node:path'
 import fs from 'node:fs'
-import { rustRequest } from '@lib/rustHttp.js'
-import { nuevoMediaCache, recordar as recordarMediaCache } from '@lib/mediaUploadCache.js'
+import { rustRequest } from '@lib/api/rustHttp.js'
+import { nuevoMediaCache, recordar as recordarMediaCache } from '@lib/whatsapp/mediaUploadCache.js'
 
 // ─── Config ────────────────────────────────────────────────────────────────────
 
@@ -124,7 +124,7 @@ const intentionalCloses = new Set<string>()
 
 // ─── Rust API helpers ─────────────────────────────────────────────────────────
 
-// Por el cliente único de la Session API (ver lib/rustHttp.ts).
+// Por el cliente único de la Session API (ver lib/api/rustHttp.ts).
 async function rustFetch(path: string, method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE', body?: unknown): Promise<any> {
   try {
     const r = await rustRequest(method, path, body ?? (method === 'GET' || method === 'DELETE' ? undefined : {}))
@@ -365,7 +365,7 @@ export async function startSubBot(
       const code = Number(upd.update?.messageStubParameters?.[0])
       if (Number.isFinite(code) && code > 0) {
         logger.warn({ phone, code, jid: upd.key.remoteJid }, 'Sub-bot: WhatsApp rechazó un envío (error en el ack)')
-        import('@lib/session.js')
+        import('@lib/api/session.js')
           .then(({ sessionClient }) => sessionClient.antibanReport(phone, upd.key.remoteJid ?? '', code))
           .catch(() => {})
       }
@@ -373,7 +373,7 @@ export async function startSubBot(
   })
   subSock.ev.on('connection.update', (update: any) => {
     if (update?.isNewLogin) {
-      import('@lib/session.js')
+      import('@lib/api/session.js')
         .then(({ sessionClient }) => sessionClient.antibanPaired(phone, phone))
         .catch(() => {})
     }

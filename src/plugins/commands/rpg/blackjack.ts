@@ -2,14 +2,14 @@ import type { WASocket, WAMessage } from '@whiskeysockets/baileys'
 import type { Command } from '../../../types/index.js'
 import { getUserData } from '@core/events.js'
 import { cambiarSaldos } from '@core/economy.js'
-import { textoDeMotivo } from '@lib/ledger.js'
-import { montoDe } from '@lib/amount.js'
-import { ApuestasAbiertas } from '@lib/openBets.js'
+import { textoDeMotivo } from '@lib/games/ledger.js'
+import { montoDe } from '@lib/games/amount.js'
+import { ApuestasAbiertas } from '@lib/games/openBets.js'
 import { logger } from '@core/logger.js'
-import { safeSend, sendCritical } from '@lib/media_sender.js'
+import { safeSend, sendCritical } from '@lib/whatsapp/media_sender.js'
 import {
   type Carta, mazo, valor, esBlackjack, juegaCrupier, resolver, mostrar,
-} from '@lib/blackjack.js'
+} from '@lib/games/blackjack.js'
 
 // La apuesta se descuenta AL REPARTIR, no al terminar: si se cobrara al final,
 // alguien podría apostar, transferir su saldo a otro y perder una mano que ya

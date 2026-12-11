@@ -1,6 +1,6 @@
 import {
   getPersonalityModes, setPersonalityMode, resetPersonalityMode,
-} from '@lib/nativeBridge.js'
+} from '@lib/api/nativeBridge.js'
 
 export const MODES = [
   'amable',

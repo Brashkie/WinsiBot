@@ -1,5 +1,5 @@
 --  Leer un monto que escribe alguien: #pay 1.000, #bank 500, #cf cara 2k…
---  Es la regla de montoDe (src/lib/amount.ts), la entrada de toda la
+--  Es la regla de montoDe (src/lib/games/amount.ts), la entrada de toda la
 --  economía: lo que diga este lector es lo que se cobra o se paga.
 --
 --  Un monto es una tira de dígitos, o dígitos con separador de miles —punto,

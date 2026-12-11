@@ -3,11 +3,11 @@ import { pathToFileURL, fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import type { Command } from '../../types/index.js'
 import { logger } from '@core/logger.js'
-import { ALIAS_IDIOMA } from '@lib/i18n.js'
+import { ALIAS_IDIOMA } from '@lib/util/i18n.js'
 
 export const commandRegistry = new Map<string, Command>()
 
-// Los alias por idioma (#ajuda, #trabalhar…, ver @lib/i18n.ts), agrupados por
+// Los alias por idioma (#ajuda, #trabalhar…, ver @lib/util/i18n.ts), agrupados por
 // el comando al que van.
 const aliasDeIdioma = new Map<string, string[]>()
 for (const tabla of Object.values(ALIAS_IDIOMA)) {

@@ -6,7 +6,7 @@
 //! `cuadros.mjpeg`, para mirarlos o pasarlos por ffmpeg.
 
 use std::time::Instant;
-use winsibot_session_api::animation;
+use winsibot_session_api::media::animation;
 
 fn mediana(mut v: Vec<f64>) -> f64 {
     v.sort_by(f64::total_cmp);
@@ -20,7 +20,7 @@ fn main() {
     let b = std::fs::read(&ruta).expect("no pude leer la animación");
     println!(
         "plataforma: {}",
-        winsibot_session_api::platform::detect().summary()
+        winsibot_session_api::util::platform::detect().summary()
     );
 
     let (mut ts, mut tm) = (Vec::new(), Vec::new());

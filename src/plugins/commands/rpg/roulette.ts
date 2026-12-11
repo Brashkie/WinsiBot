@@ -6,11 +6,11 @@ import {
   setCooldown,
 } from '@core/events.js'
 import { cambiarSaldos } from '@core/economy.js'
-import { textoDeMotivo } from '@lib/ledger.js'
-import { safeSend, sendCritical } from '@lib/media_sender.js'
-import { randomNumber as rand } from '@lib/utils.js'
+import { textoDeMotivo } from '@lib/games/ledger.js'
+import { safeSend, sendCritical } from '@lib/whatsapp/media_sender.js'
+import { randomNumber as rand } from '@lib/util/utils.js'
 import type { Command } from '../../../types/index.js'
-import { montoDe } from '@lib/amount.js'
+import { montoDe } from '@lib/games/amount.js'
 
 // Números rojos en la ruleta estándar (0-36)
 const RED_NUMS = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36])

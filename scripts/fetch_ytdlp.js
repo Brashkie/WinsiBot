@@ -66,7 +66,7 @@ async function main() {
     throw new Error(`checksum no coincide (esperaba ${esperada.slice(0, 16)}…, obtuve ${real.slice(0, 16)}…)`)
   }
 
-  // Con el nombre que busca el bot (ver getYtdlp en src/lib/downloader.ts).
+  // Con el nombre que busca el bot (ver getYtdlp en src/lib/media/downloader.ts).
   const exe = platform() === 'win32' ? 'yt-dlp.exe' : 'yt-dlp'
   mkdirSync(DEST, { recursive: true })
   const tmp = join(DEST, `${exe}.tmp`)

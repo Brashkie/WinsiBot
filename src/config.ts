@@ -1,4 +1,4 @@
-import './lib/env.js'
+import './lib/util/env.js'
 import type { BotConfig } from './types/index.js'
 
 // Las variables del entorno, con sus valores por defecto. Era un esquema de

@@ -1,13 +1,13 @@
 import type { Command } from '../../../types/index.js'
 import { commandRegistry } from '../index.js'
 import { config, CREDIT_LINE } from '@config'
-import { findMediaRandom, safeSend } from '@lib/media_sender.js'
-import { mediaCacheDe } from '@lib/mediaUploadCache.js'
-import { sendReply } from '@lib/interactive.js'
+import { findMediaRandom, safeSend } from '@lib/whatsapp/media_sender.js'
+import { mediaCacheDe } from '@lib/whatsapp/mediaUploadCache.js'
+import { sendReply } from '@lib/whatsapp/interactive.js'
 import { generateWAMessageFromContent, prepareWAMessageMedia } from '@whiskeysockets/baileys'
 import { CATEGORY_SYMBOLS } from './categorySymbols.js'
-import { t, nombreCategoria, aliasesPara, IDIOMAS, type Idioma } from '@lib/i18n.js'
-import { descripcion } from '@lib/i18nDescriptions.js'
+import { t, nombreCategoria, aliasesPara, IDIOMAS, type Idioma } from '@lib/util/i18n.js'
+import { descripcion } from '@lib/util/i18nDescriptions.js'
 
 // rpg y roleplay se listan completas siempre — son las categorías con más
 // interacción diaria (economía, mascotas, clanes, escenas). El resto se

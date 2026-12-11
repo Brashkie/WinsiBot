@@ -1,8 +1,8 @@
 import type { Command } from '../../../types/index.js'
 import { getUserData, getGroupConfig } from '@core/events.js'
-import { safeSend } from '@lib/media_sender.js'
-import { IDIOMAS, leerIdioma, idiomaDe, t, type Idioma } from '@lib/i18n.js'
-import { numeroDe } from '@lib/members.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
+import { IDIOMAS, leerIdioma, idiomaDe, t, type Idioma } from '@lib/util/i18n.js'
+import { numeroDe } from '@lib/whatsapp/members.js'
 
 // #idioma: elegir en qué idioma te habla el bot, o volver al automático
 // (por el país de tu número, ver i18n.ts). Los admins fijan el del grupo.

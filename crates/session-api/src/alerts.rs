@@ -7,22 +7,23 @@ use std::time::Duration;
 
 use crate::routes::AppState;
 
-pub async fn fire(state: &AppState, message: &str) {
+pub fn fire(state: &AppState, message: &str) {
     let Some(url) = &state.alert_webhook_url else {
         return;
     };
 
     let body = serde_json::json!({ "content": message });
 
-    let client = reqwest::Client::new();
-    let res = client
-        .post(url)
+    let res = crate::http::net::Pedido::post(url.as_str())
         .json(&body)
         .timeout(Duration::from_secs(5))
-        .send()
-        .await;
+        .enviar();
 
-    if let Err(e) = res {
-        tracing::warn!(error = %e, "alerts: fallo al enviar webhook");
+    match res {
+        Err(e) => crate::warn!(error = %e, "alerts: fallo al enviar webhook"),
+        Ok(r) if !r.exito() => {
+            crate::warn!(status = r.status, "alerts: el webhook no aceptó la alerta")
+        }
+        Ok(_) => {}
     }
 }

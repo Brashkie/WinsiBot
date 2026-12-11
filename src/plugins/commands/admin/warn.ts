@@ -1,6 +1,6 @@
 import type { Command } from '../../../types/index.js'
 import { getUserData, setUserData } from '@core/events.js'
-import { safeSend } from '@lib/media_sender.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
 
 // El contador vivía en Python (parquet, vía warnUser), pero `UserData` de TS
 // ya tenía un campo `warns` que se persiste con el resto del usuario en

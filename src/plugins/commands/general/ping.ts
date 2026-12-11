@@ -1,5 +1,5 @@
 import type { Command } from '../../../types/index.js'
-import { sendWithMedia } from '@lib/media_sender.js'
+import { sendWithMedia } from '@lib/whatsapp/media_sender.js'
 import { config } from '@config'
 
 const command: Command = {

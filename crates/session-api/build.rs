@@ -162,7 +162,7 @@ fn compilar_ada() {
 /// correr en cualquier máquina, y un `x86_64_v3` ahí se moriría con
 /// instrucción ilegal en una CPU sin AVX2. Lo que sí se aprovecha, desde la
 /// 8.18.0, es una SEGUNDA copia de los kernels de Zig para x86-64-v3 que Rust
-/// elige al arrancar si la CPU la soporta (ver compilar_nativo y src/simd.rs).
+/// elige al arrancar si la CPU la soporta (ver compilar_nativo y src/util/simd.rs).
 #[cfg(feature = "native")]
 fn zig_target(rust_target: &str) -> &'static str {
     match rust_target {
@@ -203,7 +203,7 @@ fn compilar_nativo() {
     // En x86-64, los kernels de Zig también para x86-64-v3 (AVX2, BMI2, FMA),
     // con sufijo `_v3` (native/lib_v3.zig): un objeto aparte que entra en la
     // misma librería, así compiler-rt va una sola vez. Rust los usa solo si la
-    // CPU los soporta (src/simd.rs); el resto sigue en baseline. Medido sobre
+    // CPU los soporta (src/util/simd.rs); el resto sigue en baseline. Medido sobre
     // #upscale en un hilo: 507 → 378 ms, igual bit a bit.
     let arch = std::env::var("CARGO_CFG_TARGET_ARCH").expect("CARGO_CFG_TARGET_ARCH");
     let objeto_v3 = (arch == "x86_64" && std::env::var("WINSI_SIN_V3").is_err()).then(|| {
@@ -246,6 +246,8 @@ fn compilar_nativo() {
         "--",
         "native/anime4k.c",
         "native/jpeg.c",
+        "native/raster.c",
+        "native/inflate.c",
     ]);
     if let Some(obj) = &objeto_v3 {
         cmd.arg(obj);

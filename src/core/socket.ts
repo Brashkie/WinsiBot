@@ -14,7 +14,7 @@ import { winsiStore } from '@core/store.js'
 // El error de desconexión de Baileys es un Boom; solo se lee esto de él, así
 // que alcanza con la forma y no hace falta depender de @hapi/boom.
 type Boom = Error & { output?: { statusCode?: number }; data?: unknown }
-import { verifyAndReport } from '@lib/authVerifier.js'
+import { verifyAndReport } from '@lib/whatsapp/authVerifier.js'
 import makeWASocket, {
   DisconnectReason,
   fetchLatestBaileysVersion,
@@ -23,23 +23,23 @@ import makeWASocket, {
   proto,
   type WASocket,
 } from '@whiskeysockets/baileys'
-import { useMultiFileAuthStateCBOR } from '@lib/authStateCbor.js'
+import { useMultiFileAuthStateCBOR } from '@lib/whatsapp/authStateCbor.js'
 import { color, components, themes } from 'ansimax'
 import { EventEmitter } from 'node:events'
 import pino from 'pino'
 import { logger } from './logger.js'
 import { anotarExpulsion } from './sessionAlert.js'
-import { esLaCuentaDelBot } from '@lib/owner.js'
-import { anotar as anotarMenciones } from '@lib/mentions.js'
-import { jidParaLog } from '@lib/phoneGuard.js'
-import { RitmoMensajes } from '@lib/messagePace.js'
-import { nuevoMediaCache, recordar as recordarMediaCache } from '@lib/mediaUploadCache.js'
+import { esLaCuentaDelBot } from '@lib/whatsapp/owner.js'
+import { anotar as anotarMenciones } from '@lib/whatsapp/mentions.js'
+import { jidParaLog } from '@lib/whatsapp/phoneGuard.js'
+import { RitmoMensajes } from '@lib/whatsapp/messagePace.js'
+import { nuevoMediaCache, recordar as recordarMediaCache } from '@lib/whatsapp/mediaUploadCache.js'
 
 // Las subidas a WhatsApp que ya se hicieron (ver mediaUploadCache.ts). Una para
 // la cuenta del bot, que sobrevive a las reconexiones.
 const MEDIA_CACHE = nuevoMediaCache()
 
-// Con el número tapado: el log también se lee y se comparte (lib/phoneGuard.ts).
+// Con el número tapado: el log también se lee y se comparte (lib/whatsapp/phoneGuard.ts).
 function fmtJid(jid: string): string {
   return jidParaLog(jid).replace('@s.whatsapp.net', '').replace('@g.us', '').replace('@lid', '')
 }
@@ -174,7 +174,7 @@ export class WinsiSocket extends EventEmitter<WinsiEvents> {
   // 9.4.0: los 10 minutos fijos suponían 400+ grupos activos. Con pocos
   // grupos tranquilos —4 en la cuenta de prueba— el bot se reconectaba cada
   // ~11 min todo el día por puro silencio. Ahora el límite sale del ritmo
-  // medido de mensajes nuevos (lib/messagePace.ts): 10 min con tráfico, como
+  // medido de mensajes nuevos (lib/whatsapp/messagePace.ts): 10 min con tráfico, como
   // antes, y hasta 3 h sin él. El ritmo se conserva entre reconexiones.
   private lastMessageEventAt = 0
   private readonly ritmo = new RitmoMensajes()
@@ -320,7 +320,7 @@ export class WinsiSocket extends EventEmitter<WinsiEvents> {
     await winsiStore.load()
 
     // ─── Rust session API — health check + auto-recover (opcional) ────────────
-    const { sessionClient } = await import('@lib/session.js')
+    const { sessionClient } = await import('@lib/api/session.js')
     await sessionClient.ensureHealthy()
 
     // ─── Verificación criptográfica del auth dir (solo arranque en frío) ──────
@@ -528,7 +528,7 @@ export class WinsiSocket extends EventEmitter<WinsiEvents> {
       if (qr) {
         // `qrcode` ya está por los subbots y sabe dibujar en la terminal: no
         // hace falta qrcode-terminal solo para esto.
-        const { qrTerminal } = await import('@lib/qr.js')
+        const { qrTerminal } = await import('@lib/media/qr.js')
         console.log(qrTerminal(qr))
         // Por qué pide QR, que es lo primero que hay que saber cuando pasa
         // sin que nadie haya cerrado la sesión. Con `registered` en true las
@@ -735,7 +735,7 @@ export class WinsiSocket extends EventEmitter<WinsiEvents> {
         }
 
         // Qué jid es cada mención, para que lo que el bot repita de este texto
-        // muestre nombres y no números (ver lib/mentions.ts).
+        // muestre nombres y no números (ver lib/whatsapp/mentions.ts).
         const info = (msg.message.extendedTextMessage ?? msg.message.imageMessage ?? msg.message.videoMessage)?.contextInfo
         anotarMenciones([...(info?.mentionedJid ?? []), info?.participant, msg.key.participant])
 
@@ -901,7 +901,7 @@ export class WinsiSocket extends EventEmitter<WinsiEvents> {
     }
 
     // Intentar con Rust primero (async, no bloquea el hilo)
-    import('@lib/session.js')
+    import('@lib/api/session.js')
       .then(({ sessionClient }) => {
         return sessionClient.reportBadMac(groupJid)
       })
@@ -952,7 +952,7 @@ export class WinsiSocket extends EventEmitter<WinsiEvents> {
     logger.warn(
       `[socket] ${count} Bad MACs repartidos entre varios grupos en los últimos ${GLOBAL_BAD_MAC_WINDOW_MS / 1000}s — sesión corrupta a nivel global, limpiando Signal + reconectando`,
     )
-    import('@lib/session.js')
+    import('@lib/api/session.js')
       .then(({ sessionClient }) => sessionClient.clearSignalSessions(undefined, this.propios()))
       .then((res) => {
         logger.info(
@@ -995,7 +995,7 @@ export class WinsiSocket extends EventEmitter<WinsiEvents> {
     logger.warn(
       `[socket] ${count} Bad MACs en grupo ${groupJid.replace('@g.us', '')} (${source}) — limpiando Signal + reconectando`,
     )
-    import('@lib/session.js')
+    import('@lib/api/session.js')
       .then(({ sessionClient }) => sessionClient.clearSignalSessions(groupJid, this.propios()))
       .then((res) => {
         logger.info(

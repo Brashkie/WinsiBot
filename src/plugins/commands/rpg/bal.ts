@@ -1,6 +1,6 @@
 import type { Command } from '../../../types/index.js'
 import { getUserData } from '@core/events.js'
-import { safeSend, findMedia } from '@lib/media_sender.js'
+import { safeSend, findMedia } from '@lib/whatsapp/media_sender.js'
 
 const command: Command = {
   name:        'bal',

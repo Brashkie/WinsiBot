@@ -1,5 +1,5 @@
 import type { Command } from '../../../types/index.js'
-import axios from 'axios'
+import { web } from '@lib/util/web.js'
 import { resolveTarget, fmt } from './_resolve.js'
 
 const VIDEOS = [
@@ -30,7 +30,7 @@ const command: Command = {
       : `${me} mató a ${target.display}`
 
     const url    = VIDEOS[Math.floor(Math.random() * VIDEOS.length)]!
-    const res    = await axios.get<ArrayBuffer>(url, { responseType: 'arraybuffer', timeout: 15_000 })
+    const res    = await web.get<ArrayBuffer>(url, { responseType: 'arraybuffer', timeout: 15_000 })
     const buffer = Buffer.from(res.data)
 
     await sock.sendMessage(jid, {

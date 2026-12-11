@@ -1,10 +1,10 @@
 import type { Command } from '../../../types/index.js'
 import { downloadMediaMessage } from '@whiskeysockets/baileys'
-import { safeSend } from '@lib/media_sender.js'
-import { aMp4 } from '@lib/ffmpeg.js'
-import { esAnimado } from '@lib/mime.js'
-import { animacionAMjpeg, convertirImagen } from '@lib/imageApi.js'
-import { tx } from '@lib/i18n.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
+import { aMp4 } from '@lib/media/ffmpeg.js'
+import { esAnimado } from '@lib/media/mime.js'
+import { animacionAMjpeg, convertirImagen } from '@lib/media/imageApi.js'
+import { tx } from '@lib/util/i18n.js'
 import { logger } from '@core/logger.js'
 
 // #toimg: un sticker de vuelta a imagen (PNG, con su transparencia) o, si es

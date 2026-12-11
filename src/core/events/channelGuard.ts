@@ -2,14 +2,14 @@
 // un canal protegido, se restauran y se les avisa a los dueños del bot.
 //
 // WhatsApp no dice quién hizo el cambio, así que no hay a quién degradar (ver
-// lib/channelGuard.ts). Para restaurar, el bot tiene que ser dueño o admin
+// lib/whatsapp/channelGuard.ts). Para restaurar, el bot tiene que ser dueño o admin
 // del canal; si no lo es, solo avisa. Corre solo ante un cambio de un canal:
 // un mensaje normal no paga nada.
 
 import type { WASocket } from '@whiskeysockets/baileys'
 import { config } from '@config'
 import { logger } from '@core/logger.js'
-import { aRestaurar, leerCambio } from '@lib/channelGuard.js'
+import { aRestaurar, leerCambio } from '@lib/whatsapp/channelGuard.js'
 import { getGroupConfig } from './index.js'
 
 export async function vigilarCanal(sock: WASocket, id: string, update: unknown): Promise<void> {

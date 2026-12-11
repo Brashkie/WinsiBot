@@ -2,7 +2,7 @@
 --  bits que convierte un texto corto en 64 bits. Sin la clave no se puede
 --  calcular ni invertir; es para lo que se diseñó: textos cortos, como un
 --  JID. La base de la IA guarda así a cada persona, como un seudónimo, y no
---  con su número (ver src/privacy.rs).
+--  con su número (ver src/session/privacy.rs).
 --
 --  No es criptografía inventada: es el algoritmo publicado, y los tests lo
 --  comparan con la implementación de referencia de Rust (std::hash::SipHasher,

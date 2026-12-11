@@ -1,7 +1,7 @@
 import type { Command } from '../../../types/index.js'
 import { subBots } from './serbot.js'
 import { getUserData, TIER_LABELS, type UserTier } from '@core/events/index.js'
-import { safeSend } from '@lib/media_sender.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
 import { config } from '@config'
 
 type Category = 'principal' | UserTier

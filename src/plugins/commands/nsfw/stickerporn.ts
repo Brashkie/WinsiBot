@@ -1,9 +1,9 @@
 import type { Command } from '../../../types/index.js'
 import { getGroupConfig, getUserData, chargeEmbers } from '@core/events.js'
-import { makeStickerFromUrl } from '@lib/sticker.js'
+import { makeStickerFromUrl } from '@lib/media/sticker.js'
 import { readFile } from 'node:fs/promises'
-import { cleanTemp } from '@lib/utils.js'
-import axios from 'axios'
+import { cleanTemp } from '@lib/util/utils.js'
+import { web } from '@lib/util/web.js'
 import { config, USER_AGENT } from '@config'
 
 const IMAGES_URL = 'https://raw.githubusercontent.com/Brashkie/module/refs/heads/main/nsfw/image/sexy.json'
@@ -33,7 +33,7 @@ const command: Command = {
       return
     }
 
-    const images = await axios.get<string[]>(IMAGES_URL, {
+    const images = await web.get<string[]>(IMAGES_URL, {
       headers: { 'User-Agent': USER_AGENT },
       timeout: 15_000,
     }).then(r => r.data).catch(() => null)

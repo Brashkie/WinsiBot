@@ -1,11 +1,11 @@
 import type { Command } from '../../../types/index.js'
-import axios from 'axios'
-import { safeSend } from '@lib/media_sender.js'
+import { web } from '@lib/util/web.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
 import { winsiStore } from '@core/store.js'
 import { logger } from '@core/logger.js'
-import { cita } from '@lib/textImage.js'
-import { convertirImagen } from '@lib/imageApi.js'
-import { stickerDeImagen, metaDe } from '@lib/sticker.js'
+import { cita } from '@lib/media/textImage.js'
+import { convertirImagen } from '@lib/media/imageApi.js'
+import { stickerDeImagen, metaDe } from '@lib/media/sticker.js'
 import { getUserData } from '@core/events.js'
 
 // #qc: un mensaje convertido en sticker, con el nombre y la foto de quien lo
@@ -18,7 +18,7 @@ async function avatar(sock: any, jid: string): Promise<Buffer | null> {
   try {
     const url = await sock.profilePictureUrl(jid, 'image')
     if (!url) return null
-    const r = await axios.get<ArrayBuffer>(url, { responseType: 'arraybuffer', timeout: 8_000 })
+    const r = await web.get<ArrayBuffer>(url, { responseType: 'arraybuffer', timeout: 8_000 })
     return await convertirImagen(Buffer.from(r.data), 'jpeg', 80, { ancho: 64, alto: 64, ajuste: 'cover' })
   } catch {
     return null

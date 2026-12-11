@@ -1,7 +1,7 @@
 import type { Command } from '../../../types/index.js'
 import { config } from '@config'
-import { sendWithMedia } from '@lib/media_sender.js'
-import { formatBytes } from '@lib/utils.js'
+import { sendWithMedia } from '@lib/whatsapp/media_sender.js'
+import { formatBytes } from '@lib/util/utils.js'
 import os from 'node:os'
 
 function formatUptime(seconds: number): string {

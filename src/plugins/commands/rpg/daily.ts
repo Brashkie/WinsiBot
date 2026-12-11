@@ -5,11 +5,11 @@ import {
   checkLevelUp, levelUpLine,
 } from '@core/events.js'
 import { cobrarConCooldown } from '@core/economy.js'
-import { textoDeMotivo } from '@lib/ledger.js'
-import { randomNumber as rand } from '@lib/utils.js'
-import { sendCritical } from '@lib/media_sender.js'
-import { LevelingManager } from '@lib/leveling.js'
-import { tx } from '@lib/i18n.js'
+import { textoDeMotivo } from '@lib/games/ledger.js'
+import { randomNumber as rand } from '@lib/util/utils.js'
+import { sendCritical } from '@lib/whatsapp/media_sender.js'
+import { LevelingManager } from '@lib/games/leveling.js'
+import { tx } from '@lib/util/i18n.js'
 
 const T = {
   ya:      { es: '> ⏳ Ya reclamaste hoy. Se reinicia en *{t}* (medianoche).', en: '> ⏳ You already claimed today. It resets in *{t}* (midnight).', pt: '> ⏳ Você já pegou hoje. Reinicia em *{t}* (meia-noite).' },

@@ -1,11 +1,11 @@
 import type { Command } from '../../../types/index.js'
-import { safeSend } from '@lib/media_sender.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
 import { getUserData } from '@core/events.js'
 import { cobrarReservando } from '@core/economy.js'
-import { textoDeMotivo } from '@lib/ledger.js'
-import { market, resolveSymbol, fmtPrice, fmtPct, trendArrow } from '@lib/market.js'
-import { enData, leerJson, guardarJson, esObjeto } from '@lib/jsonFile.js'
-import { montoDe } from '@lib/amount.js'
+import { textoDeMotivo } from '@lib/games/ledger.js'
+import { market, resolveSymbol, fmtPrice, fmtPct, trendArrow } from '@lib/games/market.js'
+import { enData, leerJson, guardarJson, esObjeto } from '@lib/data/jsonFile.js'
+import { montoDe } from '@lib/games/amount.js'
 
 // ─── Portafolio spot (comprar y mantener) ────────────────────────────────────
 

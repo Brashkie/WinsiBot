@@ -1,6 +1,6 @@
-import './lib/env.js'
-// Antes que Baileys: reemplaza las firmas de libsignal (ver lib/fastCurve.ts).
-import './lib/fastCurve.js'
+import './lib/util/env.js'
+// Antes que Baileys: reemplaza las firmas de libsignal (ver lib/whatsapp/fastCurve.ts).
+import './lib/whatsapp/fastCurve.js'
 import readline from 'node:readline'
 import { spawn, type ChildProcess } from 'node:child_process'
 import { join, resolve } from 'node:path'
@@ -11,13 +11,13 @@ import { loadCommands } from '@plugins/commands/index.js'
 import { logger } from '@core/logger.js'
 import { config } from '@config'
 import { loadAll, saveAll, startAutoSave, stopAutoSave } from '@core/persistence.js'
-import { sessionClient } from '@lib/session.js'
+import { sessionClient } from '@lib/api/session.js'
 import { flush as flushBotStats } from '@core/botStats.js'
-import { rustRequest } from '@lib/rustHttp.js'
-import { SESSION_API, sessionApiBinary, sessionApiHome } from '@lib/sessionApiPaths.js'
+import { rustRequest } from '@lib/api/rustHttp.js'
+import { SESSION_API, sessionApiBinary, sessionApiHome } from '@lib/api/sessionApiPaths.js'
 import { color, gradient, loader, ascii, themes, configure, components, BG, animate, canAnimate, setTitle, getTerminalWidth, visibleLen } from 'ansimax'
-import { versionDelBot } from '@lib/version.js'
-import { FALLOS_PARA_COLGADO, planear, reintentar, rutas } from '@lib/cosxamixLaunch.js'
+import { versionDelBot } from '@lib/util/version.js'
+import { FALLOS_PARA_COLGADO, planear, reintentar, rutas } from '@lib/ai/cosxamixLaunch.js'
 
 
 // Tema global — 'matrix' (verde/negro) en vez de 'dracula': recolorea TODO
@@ -139,7 +139,7 @@ function killSpawnedChildren(): void {
 // killSpawnedChildren() mata ese proceso.
 //
 // Techo de 2s porque /write hace un fsync() real y en Windows con antivirus
-// puede tardar más (ver FETCH_TIMEOUT_MS en lib/session.ts). El supervisor
+// puede tardar más (ver FETCH_TIMEOUT_MS en lib/api/session.ts). El supervisor
 // manda SIGKILL a los 5s de SIGTERM, y esperar el flush arriesgaría perder
 // también saveAll(), que importa más.
 function flushSessionCapped(): Promise<void> {
@@ -299,7 +299,7 @@ async function ensureRust(): Promise<void> {
 
 // ─── Cosxamix auto-arranque ──────────────────────────────────────────────────
 //
-// Si el .env apunta a un Cosxamix local (ver lib/cosxamixLaunch.ts), el bot lo
+// Si el .env apunta a un Cosxamix local (ver lib/ai/cosxamixLaunch.ts), el bot lo
 // levanta como a la Session API, pero SIN esperarlo: cargar el modelo tarda
 // ~45 s, y mientras tanto la Session API ve que no responde y sigue con el
 // resto de la cascada de IA. Se lo vigila con /health cada 30 s: si deja de
@@ -495,7 +495,7 @@ async function printConnected(jid: string, cmdCount: number) {
   // ellos. Era un contador decorativo para este banner, y sostenerlo costaba
   // una llamada HTTP a Python por CADA mensaje del bot (la tercera del
   // middleware logger). Quien sí recupera trabajo a medias tras un reinicio es
-  // replayOutbox(), que reenvía mensajes de verdad — ver lib/media_sender.ts.
+  // replayOutbox(), que reenvía mensajes de verdad — ver lib/whatsapp/media_sender.ts.
 
   console.log()
   console.log(`  ${color.dim('listo — bot activo')}`)
@@ -505,6 +505,11 @@ async function printConnected(jid: string, cmdCount: number) {
 // ─── Main ─────────────────────────────────────────────────────────────────────
 async function main() {
   await printBanner()
+
+  // La salida a internet de la Session API (ver core/rustEgress.ts): antes de
+  // arrancarla, para que herede la dirección en el entorno.
+  const { startEgress } = await import('@core/rustEgress.js')
+  process.env.WINSI_EGRESS_URL = await startEgress()
 
   // Rust → Python. El bot levanta sus propias dependencias — un solo árbol de
   // procesos, un solo lugar donde se limpian.
@@ -554,9 +559,9 @@ async function main() {
     // Reenviar lo que quedó encolado sin salir (crash o cuelgue a mitad de una
     // operación de economía). Va después de restoreSubBots para no competir con
     // el arranque, y es seguro en reconexiones: replayOutbox solo toma lo que
-    // lleva más de 60s encolado. Ver sendCritical en lib/media_sender.ts.
+    // lleva más de 60s encolado. Ver sendCritical en lib/whatsapp/media_sender.ts.
     try {
-      const { replayOutbox } = await import('@lib/media_sender.js')
+      const { replayOutbox } = await import('@lib/whatsapp/media_sender.js')
       await replayOutbox(sock)
     } catch (err) {
       logger.warn({ err }, 'Outbox: replay falló')
@@ -578,28 +583,28 @@ async function main() {
     } catch {}
 
     try {
-      const { setupReminders } = await import('@lib/reminders.js')
+      const { setupReminders } = await import('@lib/util/reminders.js')
       setupReminders(sock)
     } catch (err) {
       logger.warn({ err }, 'Recordatorios no pudieron iniciar')
     }
 
     try {
-      const { setupRaids } = await import('@lib/raidWorld.js')
+      const { setupRaids } = await import('@lib/games/raidWorld.js')
       setupRaids(sock)
     } catch (err) {
       logger.warn({ err }, 'Raids no pudieron iniciar')
     }
 
     try {
-      const { setupGiveaways } = await import('@lib/giveaways.js')
+      const { setupGiveaways } = await import('@lib/games/giveaways.js')
       setupGiveaways(sock)
     } catch (err) {
       logger.warn({ err }, 'Sorteos no pudieron iniciar')
     }
 
     try {
-      const { setupSubastas } = await import('@lib/auctions.js')
+      const { setupSubastas } = await import('@lib/games/auctions.js')
       setupSubastas(sock)
     } catch (err) {
       logger.warn({ err }, 'Subastas no pudieron iniciar')
@@ -693,7 +698,7 @@ function startHeartbeatLogger(): void {
 // Si el event loop se congela, los pings dejan de llegar y Rust lo detecta.
 // GET /watchdog/status desde un monitor externo puede alertar o reiniciar.
 function startWatchdogPing(): void {
-  // Por el cliente único (lib/rustHttp.ts), que pone la clave de config.
+  // Por el cliente único (lib/api/rustHttp.ts), que pone la clave de config.
   //
   // Acá se leía RUST_API_KEY, el nombre que se retiró en la 8.12.0: todos los
   // latidos daban 401, y Rust nunca recibió uno. No se notaba porque el

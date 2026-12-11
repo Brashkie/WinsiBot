@@ -1,9 +1,9 @@
 import type { Command } from '../../../types/index.js'
-import type { NivelCpu } from '@lib/pvp.js'
-import { simular, aResultado, type Estilo } from '@lib/arenaSim.js'
-import { simularArena } from '@lib/nativeBridge.js'
-import { safeSend } from '@lib/media_sender.js'
-import { tx, type Idioma } from '@lib/i18n.js'
+import type { NivelCpu } from '@lib/games/pvp.js'
+import { simular, aResultado, type Estilo } from '@lib/games/arenaSim.js'
+import { simularArena } from '@lib/api/nativeBridge.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
+import { tx, type Idioma } from '@lib/util/i18n.js'
 
 // #simular: miles de peleas contra la CPU de #arena, con cuatro formas de
 // jugar, para saber cuál conviene y cuántas veces se gana (ver arenaSim.ts).

@@ -1,7 +1,7 @@
 import type { Command } from '../../../types/index.js'
 import { execSync }   from 'node:child_process'
 import os            from 'node:os'
-import { versionDelBot } from '@lib/version.js'
+import { versionDelBot } from '@lib/util/version.js'
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  !sysinfo — panel de estado del sistema y servicios

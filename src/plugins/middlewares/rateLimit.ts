@@ -1,8 +1,8 @@
 import type { BotContext } from '../../types/index.js'
-import { sessionClient } from '@lib/session.js'
-import { safeSend } from '@lib/media_sender.js'
-import { createCache, registerCache } from '@lib/cacheManager.js'
-import { t } from '@lib/i18n.js'
+import { sessionClient } from '@lib/api/session.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
+import { createCache, registerCache } from '@lib/data/cacheManager.js'
+import { t } from '@lib/util/i18n.js'
 
 // ─── Cache local primer nivel ─────────────────────────────────────────────────
 // TTLs en ms (NodeCache los tomaba en segundos: 5 y 30).
@@ -23,7 +23,7 @@ const spamCache = registerCache(
 // ─── Rate limit local sin Python ──────────────────────────────────────────────
 // maxHits subió de 5 a 12 (mismos 5s de ventana) — el límite "real" lo pone
 // handler.ts (15 msj/10s, ANTES de llegar a este middleware; ver
-// lib/senderRate.ts) y este era estrictamente más agresivo que ese, así que
+// lib/whatsapp/senderRate.ts) y este era estrictamente más agresivo que ese, así que
 // era este el que en la práctica bloqueaba a usuarios normales probando varios
 // comandos seguidos (uso legítimo), no floods de verdad. Se deja como segunda
 // red, más corta, no como el límite principal.

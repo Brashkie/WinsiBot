@@ -1,9 +1,9 @@
 import type { Command } from '../../../types/index.js'
 import { getUserData, patchUserData } from '@core/events/index.js'
-import { safeSend } from '@lib/media_sender.js'
-import { enData, leerJson, guardarJson, esObjeto } from '@lib/jsonFile.js'
-import { Despertador } from '@lib/wakeTimer.js'
-import { diasHasta } from '@lib/birthdays.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
+import { enData, leerJson, guardarJson, esObjeto } from '@lib/data/jsonFile.js'
+import { Despertador } from '@lib/util/wakeTimer.js'
+import { diasHasta } from '@lib/util/birthdays.js'
 
 // ─── Persistencia ─────────────────────────────────────────────────────────────
 

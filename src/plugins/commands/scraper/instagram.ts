@@ -1,7 +1,7 @@
 import type { Command } from '../../../types/index.js'
-import { downloadFile, cleanTemp } from '@lib/utils.js'
+import { downloadFile, cleanTemp } from '@lib/util/utils.js'
 import { readFile } from 'node:fs/promises'
-import axios from 'axios'
+import { web } from '@lib/util/web.js'
 
 const command: Command = {
   name: 'ig',
@@ -21,7 +21,7 @@ const command: Command = {
     // API publica sin key — alternativa simple. Con timeout: sin él, si la API
     // se colgaba, el comando quedaba esperando para siempre.
     const apiUrl = `https://api.instagramdl.site/api?url=${encodeURIComponent(url)}`
-    const res = await axios.get(apiUrl, { timeout: 20_000 })
+    const res = await web.get(apiUrl, { timeout: 20_000 })
     const data = res.data
 
     const mediaUrl: string | undefined =

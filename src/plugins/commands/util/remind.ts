@@ -1,10 +1,10 @@
 import type { Command } from '../../../types/index.js'
-import { safeSend } from '@lib/media_sender.js'
-import { parsearCuando, falta } from '@lib/when.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
+import { parsearCuando, falta } from '@lib/util/when.js'
 import {
   agregarRecordatorio, recordatoriosDe, borrarRecordatorio, MAX_POR_USUARIO,
-} from '@lib/reminders.js'
-import { fechaHoraLocal } from '@lib/utils.js'
+} from '@lib/util/reminders.js'
+import { fechaHoraLocal } from '@lib/util/utils.js'
 
 const MIN_ESPERA = 60_000              // 1 minuto
 const MAX_ESPERA = 365 * 86_400_000    // 1 año

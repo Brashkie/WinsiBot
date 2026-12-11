@@ -4,8 +4,8 @@
 //! Si pasan más de 90s sin ping → bot_alive = false.
 //! GET /watchdog/status expone el estado para monitoreo externo.
 
-use axum::{extract::State, http::StatusCode, response::Json};
-use chrono::Utc;
+use crate::http::server::{extract::State, http::StatusCode, response::Json};
+use crate::util::clock::Utc;
 use std::{
     sync::{Arc, Mutex},
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
@@ -66,7 +66,7 @@ impl WatchdogState {
                     .unwrap_or_default()
                     .as_secs(),
             );
-            tracing::warn!(
+            crate::warn!(
                 deaths = s.death_count,
                 "watchdog: bot resucitado tras muerte detectada"
             );
@@ -96,13 +96,13 @@ impl WatchdogState {
 }
 
 // ── POST /watchdog/ping ───────────────────────────────────────────────────────
-pub async fn ping(State(state): State<AppState>) -> Json<serde_json::Value> {
+pub fn ping(State(state): State<AppState>) -> Json<serde_json::Value> {
     state.watchdog.ping();
     Json(serde_json::json!({ "ok": true, "ts": Utc::now() }))
 }
 
 // ── GET /watchdog/status ──────────────────────────────────────────────────────
-pub async fn status(State(state): State<AppState>) -> (StatusCode, Json<serde_json::Value>) {
+pub fn status(State(state): State<AppState>) -> (StatusCode, Json<serde_json::Value>) {
     let st = state.watchdog.status();
     let alive = st["alive"].as_bool().unwrap_or(false);
     let http_st = if alive {

@@ -1,6 +1,6 @@
 import type { Command } from '../../../types/index.js'
-import { safeSend } from '@lib/media_sender.js'
-import axios from 'axios'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
+import { web } from '@lib/util/web.js'
 
 const GIPHY_KEY = 'NoXp0QCKaRe5Km23RzJ1JGfwJrC3qwe5'
 
@@ -21,7 +21,7 @@ const command: Command = {
       return
     }
 
-    const res = await axios.get('https://api.giphy.com/v1/gifs/search', {
+    const res = await web.get('https://api.giphy.com/v1/gifs/search', {
       params: { api_key: GIPHY_KEY, q: query, limit: 10, rating: 'pg-13', lang: 'es' },
       timeout: 8_000,
     }).catch(() => null)

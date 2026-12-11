@@ -1,9 +1,9 @@
 import type { Command } from '../../../types/index.js'
-import { safeSend } from '@lib/media_sender.js'
-import { getGroupRecent, summarizeTranscript, type GroupRecent } from '@lib/nativeBridge.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
+import { getGroupRecent, summarizeTranscript, type GroupRecent } from '@lib/api/nativeBridge.js'
 import { winsiStore } from '@core/store.js'
-import { miembros } from '@lib/members.js'
-import { horaLocal } from '@lib/utils.js'
+import { miembros } from '@lib/whatsapp/members.js'
+import { horaLocal } from '@lib/util/utils.js'
 
 // "¿Qué me perdí?": un resumen de lo que se dijo en el grupo.
 //

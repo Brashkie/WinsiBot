@@ -1,6 +1,6 @@
 import type { Command } from '../../../types/index.js'
 import { getUserData, patchUserData } from '@core/events.js'
-import { Avatar, AvatarManager, type AvatarInventory } from '@lib/avatar.js'
+import { Avatar, AvatarManager, type AvatarInventory } from '@lib/media/avatar.js'
 
 const command: Command = {
   name: 'avatar',

@@ -5,9 +5,9 @@ import {
   checkLevelUp, levelUpLine,
 } from '@core/events.js'
 import { cobrarConCooldown } from '@core/economy.js'
-import { textoDeMotivo } from '@lib/ledger.js'
-import { randomChoice as pick } from '@lib/utils.js'
-import { sendCritical } from '@lib/media_sender.js'
+import { textoDeMotivo } from '@lib/games/ledger.js'
+import { randomChoice as pick } from '@lib/util/utils.js'
+import { sendCritical } from '@lib/whatsapp/media_sender.js'
 
 const CD = 3 * 24 * 60 * 60_000
 

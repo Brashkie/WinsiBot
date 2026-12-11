@@ -1,12 +1,12 @@
 import type { Command } from '../../../types/index.js'
 import { getUserData, patchUserData } from '@core/events.js'
 import { cobrarReservando } from '@core/economy.js'
-import { textoDeMotivo } from '@lib/ledger.js'
-import { safeSend } from '@lib/media_sender.js'
+import { textoDeMotivo } from '@lib/games/ledger.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
 import {
   MAX_NIVEL, NIVEL_RIESGO, COSTO_PROTECCION,
   costo, probabilidad, intentar, bonoArma, faltante, type Costo,
-} from '@lib/forge.js'
+} from '@lib/games/forge.js'
 
 // Ver forge.ts: las reglas, y por qué existe.
 

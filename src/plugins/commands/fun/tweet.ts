@@ -1,9 +1,9 @@
 import type { Command } from '../../../types/index.js'
-import { downloadBuffer } from '@lib/downloader.js'
-import { safeSend } from '@lib/media_sender.js'
-import { imagenDelMensaje } from '@lib/messages.js'
-import { convertirImagen, svgAImagen } from '@lib/imageApi.js'
-import { dimensiones, mimeDe } from '@lib/mime.js'
+import { downloadBuffer } from '@lib/media/downloader.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
+import { imagenDelMensaje } from '@lib/whatsapp/messages.js'
+import { convertirImagen, svgAImagen } from '@lib/media/imageApi.js'
+import { dimensiones, mimeDe } from '@lib/media/mime.js'
 
 const DEFAULT_AVATAR = 'https://i.imgur.com/8fK4h6J.png'
 const MAX_PHOTO_HEIGHT = 700 // evita tweets absurdamente largos con fotos muy verticales

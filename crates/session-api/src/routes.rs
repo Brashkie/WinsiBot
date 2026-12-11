@@ -3,24 +3,31 @@
 /// - is_healthy: respuesta enriquecida (corruptionDetected, lastSnapshot)
 /// - liveness / readiness: para Docker/K8s
 /// - messages/track, messages/ack, messages/pending, messages/stats, messages/cleanup
-use axum::{
+use crate::http::server::{
     extract::{Query, State},
     http::StatusCode,
     response::Json,
 };
-use base64::{engine::general_purpose::STANDARD as B64, Engine as _};
-use chrono::Utc;
+use crate::util::b64::B64;
+use crate::util::clock::Utc;
 use serde::{Deserialize, Serialize};
 
+use crate::ai::conversations;
+use crate::alerts;
 use crate::config::MAX_SESSION_BYTES;
-use crate::{
-    alerts, atomic, bad_mac, conversations, db, metrics, rate_limiter, session_id, snapshot,
-    subbots, watchdog,
-};
+use crate::guard::rate_limiter;
+use crate::metrics;
+use crate::session::bad_mac;
+use crate::session::db;
+use crate::session::session_id;
+use crate::session::snapshot;
+use crate::session::subbots;
+use crate::util::atomic;
+use crate::watchdog;
 
 // ── AppState ──────────────────────────────────────────────────────────────────
 
-use crate::lock_manager::LockManager;
+use crate::session::lock_manager::LockManager;
 use std::sync::Arc;
 
 #[derive(Clone)]
@@ -38,7 +45,7 @@ pub struct AppState {
     pub alert_webhook_url: Option<String>,
     /// Ritmo de salida por cuenta: ventanas, calentamiento, 429 y 463. Ver
     /// antiban.rs.
-    pub antiban: crate::antiban::Antiban,
+    pub antiban: crate::guard::antiban::Antiban,
 }
 
 // ── Límites de seguridad ──────────────────────────────────────────────────────
@@ -52,7 +59,7 @@ fn ok(msg: impl Into<String>) -> Json<serde_json::Value> {
 
 fn err(status: StatusCode, msg: impl Into<String>) -> (StatusCode, Json<serde_json::Value>) {
     let msg = msg.into();
-    tracing::warn!(error = %msg, status = %status.as_u16(), "request fallido");
+    crate::warn!(error = %msg, status = %status.as_u16(), "request fallido");
     (
         status,
         Json(serde_json::json!({ "ok": false, "error": msg, "ts": Utc::now() })),
@@ -68,12 +75,11 @@ fn resolve_path(
 
 // ── GET /health (público) ─────────────────────────────────────────────────────
 
-pub async fn health(State(state): State<AppState>) -> Json<serde_json::Value> {
+pub fn health(State(state): State<AppState>) -> Json<serde_json::Value> {
     let dir = state.sessions_dir.clone();
-    let sessions = tokio::task::spawn_blocking(move || session_id::list_sessions(&dir))
-        .await
+    let sessions = crate::util::background::protegido(move || session_id::list_sessions(&dir))
         .unwrap_or_default();
-    tracing::debug!(active_sessions = sessions.len(), "health check");
+    crate::debug!(active_sessions = sessions.len(), "health check");
     Json(serde_json::json!({
         "ok":            true,
         "service":       "winsibot-session-api",
@@ -81,26 +87,25 @@ pub async fn health(State(state): State<AppState>) -> Json<serde_json::Value> {
         "activeSessions": sessions.len(),
         "sessions":      sessions,
         "locksInMemory": state.locks.active_count(),
-        "platform":      crate::platform::detect(),
+        "platform":      crate::util::platform::detect(),
         "ts":            Utc::now(),
     }))
 }
 
 // ── GET /health/live (público) — proceso vivo ─────────────────────────────────
 
-pub async fn liveness() -> Json<serde_json::Value> {
+pub fn liveness() -> Json<serde_json::Value> {
     Json(serde_json::json!({ "ok": true, "status": "alive", "ts": Utc::now() }))
 }
 
 // ── GET /health/ready (público) — sessiones_dir accesible ────────────────────
 
-pub async fn readiness(State(state): State<AppState>) -> Json<serde_json::Value> {
+pub fn readiness(State(state): State<AppState>) -> Json<serde_json::Value> {
     let dir = state.sessions_dir.clone();
-    let ready = tokio::task::spawn_blocking(move || std::fs::metadata(&dir).is_ok())
-        .await
+    let ready = crate::util::background::protegido(move || std::fs::metadata(&dir).is_ok())
         .unwrap_or(false);
     let status = if ready { "ready" } else { "not_ready" };
-    tracing::debug!(ready, "readiness check");
+    crate::debug!(ready, "readiness check");
     Json(serde_json::json!({
         "ok":           ready,
         "status":       status,
@@ -111,12 +116,11 @@ pub async fn readiness(State(state): State<AppState>) -> Json<serde_json::Value>
 
 // ── GET /sessions ─────────────────────────────────────────────────────────────
 
-pub async fn list_sessions(State(state): State<AppState>) -> Json<serde_json::Value> {
+pub fn list_sessions(State(state): State<AppState>) -> Json<serde_json::Value> {
     let dir = state.sessions_dir.clone();
-    let sessions = tokio::task::spawn_blocking(move || session_id::list_sessions(&dir))
-        .await
+    let sessions = crate::util::background::protegido(move || session_id::list_sessions(&dir))
         .unwrap_or_default();
-    tracing::info!(count = sessions.len(), "listando sesiones");
+    crate::info!(count = sessions.len(), "listando sesiones");
     Json(serde_json::json!({ "ok": true, "sessions": sessions, "ts": Utc::now() }))
 }
 
@@ -130,7 +134,7 @@ pub struct WriteBody {
     data: String,
 }
 
-pub async fn write(
+pub fn write(
     State(state): State<AppState>,
     Json(body): Json<WriteBody>,
 ) -> Result<Json<serde_json::Value>, (StatusCode, Json<serde_json::Value>)> {
@@ -138,7 +142,7 @@ pub async fn write(
 
     // Adquirir lock por sessionId — serializa escrituras concurrentes
     let lock = state.locks.get(&body.session_id);
-    let _guard = lock.lock().await;
+    let _guard = lock.lock().unwrap_or_else(|e| e.into_inner());
 
     let bytes = B64
         .decode(&body.data)
@@ -168,27 +172,22 @@ pub async fn write(
     // Sellado (9.5): en disco va cifrado con la clave de respaldos de la
     // bóveda, que no sale de la Session API. Sin bóveda no se escribe en
     // claro: se avisa y se devuelve el error.
-    let bytes = crate::vault::sellar_respaldo(&path, &bytes).map_err(|e| {
+    let bytes = crate::session::vault::sellar_respaldo(&path, &bytes).map_err(|e| {
         err(
             StatusCode::SERVICE_UNAVAILABLE,
             format!("no se pudo sellar: {e}"),
         )
     })?;
 
-    // Snapshot + escritura atómica (con fsync) en un hilo bloqueante — esto
-    // corre en CADA creds.update de Baileys, de cada bot y sub-bot (debounced
-    // a ~5s pero con muchos sub-bots activos se acumula). fsync es una
-    // syscall que puede tardar de verdad bajo contención de disco; llamarla
-    // directo en el handler async bloqueaba el hilo del runtime de Tokio
-    // — y de paso, a cualquier otra escritura esperando el mismo _guard —
-    // ralentizando TODAS las demás peticiones a Rust mientras tanto. Este es
-    // el patrón exacto detrás de "el bot se atrasa y de golpe se recupera".
+    // Snapshot + escritura atómica (con fsync): corre en CADA creds.update de
+    // Baileys, de cada bot y sub-bot. El fsync puede tardar de verdad con el
+    // disco ocupado; demora solo a esta conexión y a otra escritura de la
+    // misma sesión, que espera en `_guard`.
     let path_for_write = path.clone();
-    let write_result = tokio::task::spawn_blocking(move || {
+    let write_result = crate::util::background::protegido(move || {
         let _ = snapshot::create(&path_for_write);
         atomic::atomic_write(&path_for_write, &bytes)
-    })
-    .await;
+    });
 
     match write_result {
         Ok(Ok(())) => {}
@@ -199,8 +198,7 @@ pub async fn write(
                     "🔴 WinsiBot: fallo al escribir sesión '{}': {e}",
                     body.session_id
                 ),
-            )
-            .await;
+            );
             return Err(err(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()));
         }
         Err(e) => {
@@ -212,7 +210,7 @@ pub async fn write(
     }
 
     state.metrics.inc_write(bytes_len);
-    tracing::info!(session = %body.session_id, bytes = bytes_len, "sesión guardada");
+    crate::info!(session = %body.session_id, bytes = bytes_len, "sesión guardada");
     Ok(ok(format!(
         "sesión '{}' guardada ({} bytes)",
         body.session_id, bytes_len
@@ -223,8 +221,8 @@ pub async fn write(
 // La clave con la que el bot sella auth/ (ver vault.rs). Detrás de la API key
 // como todo lo de sesión, y la Session API solo escucha en 127.0.0.1.
 
-pub async fn vault_auth() -> (StatusCode, Json<serde_json::Value>) {
-    match crate::vault::claves() {
+pub fn vault_auth() -> (StatusCode, Json<serde_json::Value>) {
+    match crate::session::vault::claves() {
         Ok(k) => (
             StatusCode::OK,
             Json(serde_json::json!({ "ok": true, "key": B64.encode(k.auth) })),
@@ -251,23 +249,22 @@ pub struct ReadResponse {
     session_id: String,
     data: String,
     healthy: bool,
-    ts: chrono::DateTime<Utc>,
+    ts: crate::util::clock::Fecha,
 }
 
-pub async fn read(
+pub fn read(
     State(state): State<AppState>,
     Query(q): Query<SessionQuery>,
 ) -> Result<Json<ReadResponse>, (StatusCode, Json<serde_json::Value>)> {
     let path = resolve_path(&state.sessions_dir, &q.session_id)?;
 
     let path_for_read = path.clone();
-    let bytes = tokio::task::spawn_blocking(move || {
+    let bytes = crate::util::background::protegido(move || {
         std::fs::read(&path_for_read).and_then(|b| {
-            crate::vault::abrir_respaldo(&path_for_read, b)
+            crate::session::vault::abrir_respaldo(&path_for_read, b)
                 .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e))
         })
     })
-    .await
     .map_err(|e| {
         err(
             StatusCode::INTERNAL_SERVER_ERROR,
@@ -275,7 +272,7 @@ pub async fn read(
         )
     })?
     .map_err(|e| {
-        tracing::warn!(session = %q.session_id, error = %e, "sesión no encontrada");
+        crate::warn!(session = %q.session_id, error = %e, "sesión no encontrada");
         err(
             StatusCode::NOT_FOUND,
             format!("sesión '{}' no encontrada", q.session_id),
@@ -284,7 +281,7 @@ pub async fn read(
 
     let healthy = serde_json::from_slice::<serde_json::Value>(&bytes).is_ok();
     state.metrics.inc_read(bytes.len());
-    tracing::info!(session = %q.session_id, healthy, "sesión leída");
+    crate::info!(session = %q.session_id, healthy, "sesión leída");
 
     Ok(Json(ReadResponse {
         ok: true,
@@ -303,17 +300,16 @@ pub struct SessionBody {
     session_id: String,
 }
 
-pub async fn snapshot_route(
+pub fn snapshot_route(
     State(state): State<AppState>,
     Json(body): Json<SessionBody>,
 ) -> Result<Json<serde_json::Value>, (StatusCode, Json<serde_json::Value>)> {
     let path = resolve_path(&state.sessions_dir, &body.session_id)?;
 
-    tokio::task::spawn_blocking({
+    crate::util::background::protegido({
         let path = path.clone();
         move || snapshot::create(&path)
     })
-    .await
     .map_err(|e| {
         err(
             StatusCode::INTERNAL_SERVER_ERROR,
@@ -323,23 +319,22 @@ pub async fn snapshot_route(
     .map_err(|e| err(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
 
     state.metrics.inc_snapshot_manual();
-    tracing::info!(session = %body.session_id, "snapshot manual creado");
+    crate::info!(session = %body.session_id, "snapshot manual creado");
     Ok(ok(format!("snapshot creado para '{}'", body.session_id)))
 }
 
 // ── POST /recover ─────────────────────────────────────────────────────────────
 
-pub async fn recover(
+pub fn recover(
     State(state): State<AppState>,
     Json(body): Json<SessionBody>,
 ) -> Result<Json<serde_json::Value>, (StatusCode, Json<serde_json::Value>)> {
     let path = resolve_path(&state.sessions_dir, &body.session_id)?;
 
-    let recovered = tokio::task::spawn_blocking({
+    let recovered = crate::util::background::protegido({
         let path = path.clone();
         move || snapshot::recover(&path)
     })
-    .await
     .map_err(|e| {
         err(
             StatusCode::INTERNAL_SERVER_ERROR,
@@ -350,7 +345,7 @@ pub async fn recover(
     match recovered {
         Some(msg) => {
             state.metrics.inc_recovery();
-            tracing::info!(session = %body.session_id, from = %msg, "sesión recuperada");
+            crate::info!(session = %body.session_id, from = %msg, "sesión recuperada");
             Ok(ok(format!("'{}' recuperado desde {msg}", body.session_id)))
         }
         None => Err(err(
@@ -364,16 +359,15 @@ pub async fn recover(
 
 // ── GET /healthy?sessionId=bot1 ───────────────────────────────────────────────
 
-pub async fn is_healthy(
+pub fn is_healthy(
     State(state): State<AppState>,
     Query(q): Query<SessionQuery>,
 ) -> Result<Json<serde_json::Value>, (StatusCode, Json<serde_json::Value>)> {
     let path = resolve_path(&state.sessions_dir, &q.session_id)?;
-    let (healthy, last_snapshot) = tokio::task::spawn_blocking({
+    let (healthy, last_snapshot) = crate::util::background::protegido({
         let path = path.clone();
         move || (atomic::is_healthy(&path), snapshot::latest_meta(&path))
     })
-    .await
     .map_err(|e| {
         err(
             StatusCode::INTERNAL_SERVER_ERROR,
@@ -381,7 +375,7 @@ pub async fn is_healthy(
         )
     })?;
 
-    tracing::debug!(session = %q.session_id, healthy, "health check de sesión");
+    crate::debug!(session = %q.session_id, healthy, "health check de sesión");
 
     Ok(Json(serde_json::json!({
         "ok":                true,
@@ -398,7 +392,7 @@ pub async fn is_healthy(
 // Si está corrupto, devuelve el primer snapshot válido.
 // Usado por authVerifier para recuperar creds.json sin QR.
 
-pub async fn read_backup(
+pub fn read_backup(
     State(state): State<AppState>,
     Query(q): Query<SessionQuery>,
 ) -> (StatusCode, Json<serde_json::Value>) {
@@ -407,16 +401,14 @@ pub async fn read_backup(
         Err(e) => return e,
     };
 
-    // Ambos intentos (archivo principal + búsqueda de snapshots) en un solo
-    // hilo bloqueante — mismo motivo que el resto de este archivo: es I/O de
-    // disco real, no algo para correr directo en el runtime async de Tokio.
-    let result = tokio::task::spawn_blocking({
+    // Ambos intentos: el archivo principal y, si no, los snapshots.
+    let result = crate::util::background::protegido({
         let path = path.clone();
         move || {
             // 1. Intentar el backup actual
             if let Some(bytes) = std::fs::read(&path)
                 .ok()
-                .and_then(|b| crate::vault::abrir_respaldo(&path, b).ok())
+                .and_then(|b| crate::session::vault::abrir_respaldo(&path, b).ok())
             {
                 if serde_json::from_slice::<serde_json::Value>(&bytes).is_ok() {
                     return ("current".to_string(), 0usize, Some(bytes));
@@ -428,8 +420,7 @@ pub async fn read_backup(
                 None => (String::new(), 0, None),
             }
         }
-    })
-    .await;
+    });
 
     let (source, idx, bytes) = match result {
         Ok(r) => r,
@@ -443,7 +434,7 @@ pub async fn read_backup(
 
     match bytes {
         Some(bytes) if source == "current" => {
-            tracing::debug!(session = %q.session_id, "read_backup desde archivo principal");
+            crate::debug!(session = %q.session_id, "read_backup desde archivo principal");
             (
                 StatusCode::OK,
                 Json(serde_json::json!({
@@ -456,7 +447,7 @@ pub async fn read_backup(
             )
         }
         Some(bytes) => {
-            tracing::info!(session = %q.session_id, index = idx, "read_backup desde snapshot");
+            crate::info!(session = %q.session_id, index = idx, "read_backup desde snapshot");
             (
                 StatusCode::OK,
                 Json(serde_json::json!({
@@ -469,7 +460,7 @@ pub async fn read_backup(
             )
         }
         None => {
-            tracing::warn!(session = %q.session_id, "read_backup — sin backup válido");
+            crate::warn!(session = %q.session_id, "read_backup — sin backup válido");
             (
                 StatusCode::NOT_FOUND,
                 Json(serde_json::json!({
@@ -537,7 +528,7 @@ fn es_propio(nombre: &str, propios: &[String]) -> bool {
     })
 }
 
-pub async fn clear_signal_sessions(
+pub fn clear_signal_sessions(
     State(state): State<AppState>,
     body: Option<Json<ClearSignalBody>>,
 ) -> Json<serde_json::Value> {
@@ -547,17 +538,10 @@ pub async fn clear_signal_sessions(
         None => (None, Vec::new()),
     };
 
-    // std::fs::read_dir/remove_file son BLOQUEANTES — llamarlos directo en un
-    // handler async de Axum congela el hilo del runtime de Tokio hasta que
-    // terminan. Con cientos de session-*.json (un grupo de 400+ contactos
-    // genera esa cantidad fácil) y Windows/antivirus escaneando cada borrado,
-    // esto podía tardar varios segundos reales — tiempo durante el cual ESE
-    // hilo no podía atender ninguna otra petición concurrente (p. ej.
-    // /rate/check de otro mensaje), y encima el cliente de Node (timeout fijo
-    // de 3s pensado para operaciones sub-ms) abortaba la conexión antes de
-    // que el borrado terminara ("AbortError: This operation was aborted").
-    // spawn_blocking mueve todo esto a un hilo dedicado del pool bloqueante,
-    // sin trabar el runtime async para el resto de las peticiones.
+    // Con cientos de session-*.json (un grupo de 400+ contactos genera esa
+    // cantidad fácil) y el antivirus de Windows mirando cada borrado, esto
+    // puede tardar varios segundos: el cliente de Node le da un tope más largo
+    // que al resto.
     // Prefijo exacto para scopear a un solo grupo — replica fixFileName() de
     // Baileys (reemplaza '/' y ':' antes de armar el nombre de archivo) para
     // que el prefijo calse byte a byte con lo que Baileys realmente escribió.
@@ -565,7 +549,7 @@ pub async fn clear_signal_sessions(
         .as_deref()
         .map(|g| format!("sender-key-{}--", g.replace('/', "__").replace(':', "-")));
 
-    let result = tokio::task::spawn_blocking(move || {
+    let result = crate::util::background::protegido(move || {
         let auth_path = std::path::Path::new(&auth_dir);
 
         if !auth_path.exists() {
@@ -605,25 +589,24 @@ pub async fn clear_signal_sessions(
 
             match std::fs::remove_file(entry.path()) {
                 Ok(_) => {
-                    tracing::info!(file = %name_str, "archivo Signal eliminado");
+                    crate::info!(file = %name_str, "archivo Signal eliminado");
                     deleted_files.push(name_str.to_string());
                 }
                 Err(e) => {
-                    tracing::warn!(file = %name_str, error = %e, "no se pudo eliminar");
+                    crate::warn!(file = %name_str, error = %e, "no se pudo eliminar");
                     errors.push(format!("{name_str}: {e}"));
                 }
             }
         }
 
         Ok((deleted_files, errors))
-    })
-    .await;
+    });
 
     let scope = group_jid.clone().unwrap_or_else(|| "global".to_string());
 
     match result {
         Ok(Ok((deleted_files, errors))) => {
-            tracing::info!(
+            crate::info!(
                 deleted = deleted_files.len(),
                 errors  = errors.len(),
                 scope   = %scope,
@@ -639,7 +622,7 @@ pub async fn clear_signal_sessions(
             }))
         }
         Ok(Err((msg, dir))) => {
-            tracing::error!(auth_dir = %dir, error = %msg, "clear_signal_sessions falló");
+            crate::error!(auth_dir = %dir, error = %msg, "clear_signal_sessions falló");
             Json(serde_json::json!({
                 "ok":      false,
                 "error":   msg,
@@ -648,7 +631,7 @@ pub async fn clear_signal_sessions(
             }))
         }
         Err(e) => {
-            tracing::error!(error = %e, "clear_signal_sessions: spawn_blocking panicked");
+            crate::error!(error = %e, "clear_signal_sessions: entró en pánico");
             Json(serde_json::json!({
                 "ok":      false,
                 "error":   format!("tarea interna falló: {e}"),
@@ -699,7 +682,7 @@ fn default_max_retries() -> i64 {
     3
 }
 
-pub async fn outbox_enqueue(
+pub fn outbox_enqueue(
     State(state): State<AppState>,
     Json(body): Json<EnqueueBody>,
 ) -> (StatusCode, Json<serde_json::Value>) {
@@ -719,13 +702,13 @@ pub async fn outbox_enqueue(
         );
     }
     let db = state.db.clone();
-    match tokio::task::spawn_blocking(move || db::enqueue(&db, &body.messages)).await {
+    match crate::util::background::protegido(move || db::enqueue(&db, &body.messages)) {
         Ok(Ok(n)) => (
             StatusCode::OK,
             Json(serde_json::json!({ "ok": true, "queued": n })),
         ),
         Ok(Err(e)) => {
-            tracing::error!(error = %e, "outbox_enqueue DB error");
+            crate::error!(error = %e, "outbox_enqueue DB error");
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
                 Json(serde_json::json!({ "ok": false, "error": e.to_string() })),
@@ -738,18 +721,18 @@ pub async fn outbox_enqueue(
     }
 }
 
-pub async fn outbox_unsent(
+pub fn outbox_unsent(
     State(state): State<AppState>,
     Query(q): Query<UnsentQuery>,
 ) -> (StatusCode, Json<serde_json::Value>) {
     let db = state.db.clone();
-    match tokio::task::spawn_blocking(move || db::unsent(&db, q.limit, q.max_retries)).await {
+    match crate::util::background::protegido(move || db::unsent(&db, q.limit, q.max_retries)) {
         Ok(Ok(rows)) => (
             StatusCode::OK,
             Json(serde_json::json!({ "ok": true, "messages": rows })),
         ),
         Ok(Err(e)) => {
-            tracing::error!(error = %e, "outbox_unsent DB error");
+            crate::error!(error = %e, "outbox_unsent DB error");
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
                 Json(serde_json::json!({ "ok": false, "error": e.to_string() })),
@@ -762,7 +745,7 @@ pub async fn outbox_unsent(
     }
 }
 
-pub async fn outbox_sent(
+pub fn outbox_sent(
     State(state): State<AppState>,
     Json(body): Json<SentBody>,
 ) -> (StatusCode, Json<serde_json::Value>) {
@@ -773,7 +756,7 @@ pub async fn outbox_sent(
         );
     }
     let db = state.db.clone();
-    match tokio::task::spawn_blocking(move || db::mark_sent(&db, &body.ids)).await {
+    match crate::util::background::protegido(move || db::mark_sent(&db, &body.ids)) {
         Ok(Ok(n)) => (
             StatusCode::OK,
             Json(serde_json::json!({ "ok": true, "marked": n })),
@@ -789,7 +772,7 @@ pub async fn outbox_sent(
     }
 }
 
-pub async fn outbox_retry(
+pub fn outbox_retry(
     State(state): State<AppState>,
     Json(body): Json<SentBody>,
 ) -> (StatusCode, Json<serde_json::Value>) {
@@ -800,7 +783,7 @@ pub async fn outbox_retry(
         );
     }
     let db = state.db.clone();
-    match tokio::task::spawn_blocking(move || db::bump_retry(&db, &body.ids)).await {
+    match crate::util::background::protegido(move || db::bump_retry(&db, &body.ids)) {
         Ok(Ok(n)) => (
             StatusCode::OK,
             Json(serde_json::json!({ "ok": true, "bumped": n })),
@@ -816,7 +799,7 @@ pub async fn outbox_retry(
     }
 }
 
-pub async fn messages_track(
+pub fn messages_track(
     State(state): State<AppState>,
     Json(body): Json<TrackBody>,
 ) -> (StatusCode, Json<serde_json::Value>) {
@@ -836,13 +819,13 @@ pub async fn messages_track(
         );
     }
     let db = state.db.clone();
-    match tokio::task::spawn_blocking(move || db::track(&db, &body.messages)).await {
+    match crate::util::background::protegido(move || db::track(&db, &body.messages)) {
         Ok(Ok(n)) => (
             StatusCode::OK,
             Json(serde_json::json!({ "ok": true, "tracked": n, "ts": Utc::now() })),
         ),
         Ok(Err(e)) => {
-            tracing::error!(error = %e, "messages_track DB error");
+            crate::error!(error = %e, "messages_track DB error");
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
                 Json(serde_json::json!({ "ok": false, "error": e.to_string() })),
@@ -864,7 +847,7 @@ pub struct AckBody {
     updates: Vec<db::AckItem>,
 }
 
-pub async fn messages_ack(
+pub fn messages_ack(
     State(state): State<AppState>,
     Json(body): Json<AckBody>,
 ) -> (StatusCode, Json<serde_json::Value>) {
@@ -884,13 +867,13 @@ pub async fn messages_ack(
         );
     }
     let db = state.db.clone();
-    match tokio::task::spawn_blocking(move || db::ack(&db, &body.updates)).await {
+    match crate::util::background::protegido(move || db::ack(&db, &body.updates)) {
         Ok(Ok(n)) => (
             StatusCode::OK,
             Json(serde_json::json!({ "ok": true, "updated": n, "ts": Utc::now() })),
         ),
         Ok(Err(e)) => {
-            tracing::error!(error = %e, "messages_ack DB error");
+            crate::error!(error = %e, "messages_ack DB error");
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
                 Json(serde_json::json!({ "ok": false, "error": e.to_string() })),
@@ -920,7 +903,7 @@ fn default_limit() -> i64 {
     100
 }
 
-pub async fn messages_pending(
+pub fn messages_pending(
     State(state): State<AppState>,
     Query(q): Query<PendingQuery>,
 ) -> (StatusCode, Json<serde_json::Value>) {
@@ -928,7 +911,7 @@ pub async fn messages_pending(
     let limit = q.limit.clamp(1, 10_000);
     let db = state.db.clone();
     let min_age = minutes * 60;
-    match tokio::task::spawn_blocking(move || db::get_pending(&db, min_age, limit)).await {
+    match crate::util::background::protegido(move || db::get_pending(&db, min_age, limit)) {
         Ok(Ok(list)) => (
             StatusCode::OK,
             Json(serde_json::json!({
@@ -981,19 +964,17 @@ fn default_top_limit() -> i64 {
     10
 }
 
-pub async fn stats_bump(
+pub fn stats_bump(
     State(state): State<AppState>,
     Json(body): Json<CountersBody>,
 ) -> (StatusCode, Json<serde_json::Value>) {
     let db = state.db.clone();
-    match tokio::task::spawn_blocking(move || {
+    match crate::util::background::protegido(move || {
         db::bump_counters(&db, &body.day, &body.metrics, &body.commands)
-    })
-    .await
-    {
+    }) {
         Ok(Ok(())) => (StatusCode::OK, Json(serde_json::json!({ "ok": true }))),
         Ok(Err(e)) => {
-            tracing::error!(error = %e, "stats_bump DB error");
+            crate::error!(error = %e, "stats_bump DB error");
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
                 Json(serde_json::json!({ "ok": false, "error": e.to_string() })),
@@ -1006,12 +987,10 @@ pub async fn stats_bump(
     }
 }
 
-pub async fn stats_counters(
-    State(state): State<AppState>,
-) -> (StatusCode, Json<serde_json::Value>) {
-    let today = Utc::now().format("%Y-%m-%d").to_string();
+pub fn stats_counters(State(state): State<AppState>) -> (StatusCode, Json<serde_json::Value>) {
+    let today = Utc::now().dia();
     let db = state.db.clone();
-    match tokio::task::spawn_blocking(move || db::get_counters(&db, &today)).await {
+    match crate::util::background::protegido(move || db::get_counters(&db, &today)) {
         Ok(Ok(c)) => (
             StatusCode::OK,
             Json(serde_json::json!({ "ok": true, "counters": c })),
@@ -1027,12 +1006,12 @@ pub async fn stats_counters(
     }
 }
 
-pub async fn stats_top_commands(
+pub fn stats_top_commands(
     State(state): State<AppState>,
     Query(q): Query<TopQuery>,
 ) -> (StatusCode, Json<serde_json::Value>) {
     let db = state.db.clone();
-    match tokio::task::spawn_blocking(move || db::top_commands(&db, q.limit)).await {
+    match crate::util::background::protegido(move || db::top_commands(&db, q.limit)) {
         Ok(Ok(rows)) => (
             StatusCode::OK,
             Json(serde_json::json!({ "ok": true, "commands": rows })),

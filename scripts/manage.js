@@ -3,8 +3,8 @@
 //
 // Hasta la 8.14.0 esto era python/terminal/manage.py, con `rich` y `cbor2`, y
 // pedía Python instalado o un ejecutable de 16 MB compilado con Nuitka para
-// hacer lo que acá hacen Node —que el bot ya necesita— y dos dependencias que
-// el bot ya tiene: `cbor-x` para leer creds y `ansimax` para los colores.
+// hacer lo que acá hacen Node —que el bot ya necesita—, el CBOR propio del
+// bot (dist/lib/data/cbor.js) para leer creds y `ansimax` para los colores.
 //
 // Mismos ocho comandos y MISMO formato de backups —data/session_backups/
 // session_<fecha>/ con su checksums.json—, así que los backups que dejó la
@@ -22,8 +22,18 @@ import { createDecipheriv } from 'node:crypto'
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createInterface } from 'node:readline/promises'
-import { decode as cborDecode } from 'cbor-x'
+import { pathToFileURL } from 'node:url'
 import { color } from 'ansimax'
+
+// El mismo lector de CBOR que usa el bot, compilado. Sin él no se sigue: un
+// creds que no se puede leer se tomaría por roto, y `repair` lo pisaría con
+// un backup.
+const CBOR_JS = join(process.cwd(), 'dist', 'lib', 'data', 'cbor.js')
+if (!existsSync(CBOR_JS)) {
+  console.error('Falta dist/: corré `npm run build` antes de `npm run manage`.')
+  process.exit(1)
+}
+const { decode: cborDecode } = await import(pathToFileURL(CBOR_JS).href)
 
 const ROOT       = process.cwd()
 const AUTH_DIR   = join(ROOT, process.env.SESSION_PATH?.replace(/^\.\//, '') || 'auth')
@@ -80,7 +90,7 @@ function credsFile(base) {
   return null
 }
 
-// Desde la 9.5 la sesión va SELLADA (src/lib/authSeal.ts): "WSB1", nonce,
+// Desde la 9.5 la sesión va SELLADA (src/lib/whatsapp/authSeal.ts): "WSB1", nonce,
 // etiqueta y el CBOR cifrado con ChaCha20-Poly1305. Para leer creds hace falta
 // la clave, que custodia la Session API. Sin ella, una sesión sellada NO es una
 // sesión rota: no se puede verificar, y entonces no se repara ni se reemplaza.

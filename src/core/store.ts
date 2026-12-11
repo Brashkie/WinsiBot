@@ -1,11 +1,12 @@
 // Creado por Hepein Oficial x HepeinBaileys
 
 import type { WASocket, Contact } from '@whiskeysockets/baileys'
-import { writeFile, readFile, mkdir, rename } from 'node:fs/promises'
+import { readFile, mkdir, rename } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
+import { Strenor } from 'strenor'
 import { logger } from './logger.js'
 import { setGroupMetadata } from './groupCache.js'
-import { conocer } from '@lib/phoneGuard.js'
+import { conocer } from '@lib/whatsapp/phoneGuard.js'
 import { config } from '@config'
 
 // ─── Tipos ────────────────────────────────────────────────────────────────────
@@ -26,10 +27,7 @@ interface ExtendedParticipant {
   lid?:  string
 }
 
-interface StoreData {
-  contacts: Record<string, StoreContact>
-  chats:    Record<string, { id: string; name?: string }>
-}
+type StoreChat = { id: string; name?: string }
 
 // Hasta la 8.14.0 se guardaban también los últimos 20 mensajes COMPLETOS de
 // cada chat privado —el objeto entero de Baileys, con miniaturas en base64 de
@@ -38,6 +36,16 @@ interface StoreData {
 // getMessage. Eran 2 de los 3,6 MB de store.json, serializados en cada
 // guardado. Un store.json viejo los trae todavía: se descartan al cargar y
 // desaparecen del archivo en el próximo guardado.
+//
+// Desde la 9.6 el store va a un log de strenor (data/contacts.aof), una clave
+// por contacto (`c:<jid>`) y por chat (`g:<jid>`), y se escribe al momento
+// solo lo que cambió de verdad. Antes era store.json (365 KB) reescrito entero
+// cada 30 s mientras hubiera mensajes, porque cada mensaje con pushName lo
+// marcaba como cambiado aunque el contacto fuera idéntico.
+const AOF        = './data/contacts.aof'
+const JSON_VIEJO = './data/store.json'
+const C = 'c:'
+const G = 'g:'
 // Rotar contactos cuando superan este límite (LRU aproximado) — configurable
 // por env (MAX_CONTACTS), ver src/config.ts
 const MAX_CONTACTS      = config.maxContacts
@@ -55,10 +63,11 @@ function esVacio(clave: string, c: StoreContact): boolean {
 
 // ─── Store ────────────────────────────────────────────────────────────────────
 class WinsiStore {
-  private data: StoreData = {
-    contacts: {},
-    chats:    {},
-  }
+  // Map y no objeto: el tamaño sale sin recorrer la tabla, y el orden de
+  // inserción sirve para rotar los más viejos.
+  private contactos = new Map<string, StoreContact>()
+  private chatsData: Record<string, StoreChat> = {}
+  private db: Strenor | null = null
 
   private lidMap  = new Map<string, string>()
   private nameMap = new Map<string, string>()
@@ -69,73 +78,92 @@ class WinsiStore {
   private preloadTimers   = new Map<string, ReturnType<typeof setTimeout>>()
   private preloadInFlight = new Map<string, Promise<void>>()
 
-  private dirty        = false
-  private writing      = false
-  private saveTimeout: ReturnType<typeof setTimeout>  | null = null
-  private saveInterval: ReturnType<typeof setInterval> | null = null
-
-  private readonly path    = './data/store.json'
-  private readonly pathTmp = './data/store.json.tmp'
 
   // ─── Persistencia ───────────────────────────────────────────────────────────
 
+  /** Una sola vez por proceso: connect() lo llama en cada reconexión, y lo
+   *  que está en memoria ya es lo último (el log se escribe al momento). */
   async load(): Promise<void> {
+    if (this.db) return
     try {
-      if (!existsSync(this.path)) return
-      const raw = await readFile(this.path, 'utf-8')
-      const leido = JSON.parse(raw) as StoreData & { messages?: unknown }
-      this.data = { contacts: leido.contacts ?? {}, chats: leido.chats ?? {} }
-      if (leido.messages) this.dirty = true // que el próximo guardado los saque
+      await mkdir('./data', { recursive: true })
+      const db = new Strenor({ aof: AOF })
+      this.db = db
+      if (db.recovery?.truncated) logger.warn('Store: el último registro del log estaba cortado y se descartó')
+      process.once('exit', () => db.close())
 
-      let vacios = 0
-      for (const [jid, c] of Object.entries(this.data.contacts)) {
-        if (esVacio(jid, c)) {
-          delete this.data.contacts[jid]
-          vacios++
-          continue
+      const claves = db.keys()
+      if (claves.length === 0 && existsSync(JSON_VIEJO)) {
+        await this.migrar(db)
+      } else {
+        for (const k of claves) {
+          const json = db.getString(k)
+          if (!json) continue
+          if (k.startsWith(C)) this.contactos.set(k.slice(C.length), JSON.parse(json))
+          else if (k.startsWith(G)) this.chatsData[k.slice(G.length)] = JSON.parse(json)
         }
+      }
+
+      for (const [jid, c] of this.contactos) {
         if (c.name || c.notify) this.nameMap.set(jid, c.name ?? c.notify ?? '')
         if (c.lid)              this.lidMap.set(c.lid, jid)
-        // Un contacto es de alguien: su número se tapa al salir (lib/phoneGuard.ts).
+        // Un contacto es de alguien: su número se tapa al salir (lib/whatsapp/phoneGuard.ts).
         conocer(jid); conocer(c.lid)
       }
-      if (vacios) {
-        this.dirty = true
-        logger.info(`Store: ${vacios} contactos sin información descartados`)
-      }
+      this.compactar()
     } catch (err) {
       logger.error({ err }, 'Store: error al cargar')
     }
   }
 
-  async save(): Promise<void> {
-    if (!this.dirty || this.writing) return
-    this.writing = true
-    try {
-      await mkdir('./data', { recursive: true })
-      // Escritura atómica: escribir en .tmp → renombrar → reemplaza el original
-      // Previene store.json corrupto si el proceso muere en mitad de la escritura.
-      await writeFile(this.pathTmp, JSON.stringify(this.data))
-      await rename(this.pathTmp, this.path)
-      this.dirty = false
-    } catch (err) {
-      logger.error({ err }, 'Store: error al guardar')
-    } finally {
-      this.writing = false
+  /** De store.json (hasta la 9.5) al log; el JSON queda como store.json.migrated. */
+  private async migrar(db: Strenor): Promise<void> {
+    const leido = JSON.parse(await readFile(JSON_VIEJO, 'utf-8')) as {
+      contacts?: Record<string, StoreContact>
+      chats?: Record<string, StoreChat>
     }
+    let vacios = 0
+    db.batch(() => {
+      for (const [jid, c] of Object.entries(leido.contacts ?? {})) {
+        if (esVacio(jid, c)) { vacios++; continue }
+        this.contactos.set(jid, c)
+        db.setString(C + jid, JSON.stringify(c))
+      }
+      for (const [jid, chat] of Object.entries(leido.chats ?? {})) {
+        this.chatsData[jid] = chat
+        db.setString(G + jid, JSON.stringify(chat))
+      }
+    })
+    await rename(JSON_VIEJO, `${JSON_VIEJO}.migrated`)
+    logger.info(`Store: ${this.contactos.size} contactos migrados a ${AOF}${vacios ? ` (${vacios} sin información descartados)` : ''}`)
   }
 
-  private scheduleSave(): void {
-    this.dirty = true
-    if (this.saveTimeout) clearTimeout(this.saveTimeout)
-    // Debounce de 30s — evita un write por cada mensaje en grupos activos
-    this.saveTimeout = setTimeout(() => this.save(), 30_000)
+  /** Compacta el log cuando pasa de 4 veces lo vivo (~150 B por entrada). */
+  private compactar(): void {
+    const db = this.db
+    if (!db) return
+    const vivo = (this.contactos.size + Object.keys(this.chatsData).length) * 150
+    if (db.aofSize() > Math.max(4 * 1024 * 1024, vivo * 4)) db.compact()
+  }
+
+  private ponerContacto(jid: string, c: StoreContact): void {
+    const viejo = this.contactos.get(jid)
+    if (viejo && viejo.id === c.id && viejo.name === c.name && viejo.notify === c.notify && viejo.lid === c.lid) return
+    this.contactos.set(jid, c)
+    this.db?.setString(C + jid, JSON.stringify(c))
+  }
+
+  private ponerChat(jid: string, chat: StoreChat): void {
+    const viejo = this.chatsData[jid]
+    if (viejo && viejo.name === chat.name) return
+    this.chatsData[jid] = chat
+    this.db?.setString(G + jid, JSON.stringify(chat))
   }
 
   // ─── Registrar contacto ─────────────────────────────────────────────────────
   private registerContact(id: string, name?: string, lid?: string): void {
     conocer(id); conocer(lid)
-    const existing = this.data.contacts[id] ?? { id }
+    const existing = this.contactos.get(id) ?? { id }
     // Un participante de un grupo con LID llega con id = lid y sin nombre: un
     // LID que apunta a sí mismo, que no resuelve nada. Eran el 90% de la
     // tabla (17.989 de 20.070 en una cuenta real).
@@ -148,27 +176,29 @@ class WinsiStore {
       ...(lid  ?? existing.lid    ? { lid:    lid  ?? existing.lid }    : {}),
     }
 
-    this.data.contacts[id] = updated
+    this.ponerContacto(id, updated)
 
     if (name) this.nameMap.set(id, name)
     if (lid) {
       this.lidMap.set(lid, id)
-      this.data.contacts[lid] = { id, lid }
+      this.ponerContacto(lid, { id, lid })
     }
-
-    this.scheduleSave()
   }
 
   // ─── Rotar contactos cuando la tabla crece demasiado ───────────────────────
   private trimContacts(): void {
-    const keys = Object.keys(this.data.contacts)
-    if (keys.length <= MAX_CONTACTS) return
-    const excess = keys.length - MAX_CONTACTS
-    for (const k of keys.slice(0, excess)) {
-      delete this.data.contacts[k]
-      this.nameMap.delete(k)
-      this.lidMap.delete(k)
-    }
+    let excess = this.contactos.size - MAX_CONTACTS
+    if (excess <= 0) return
+    this.db?.batch(() => {
+      for (const k of this.contactos.keys()) {
+        if (excess-- <= 0) break
+        this.contactos.delete(k)
+        this.nameMap.delete(k)
+        this.lidMap.delete(k)
+        this.db?.del(C + k)
+      }
+    })
+    this.compactar()
   }
 
   // ─── Precargar desde datos ya obtenidos (sin request extra) ────────────────
@@ -177,11 +207,10 @@ class WinsiStore {
       for (const p of (metadata.participants ?? []) as ExtendedParticipant[]) {
         this.registerContact(p.id, undefined, p.lid)
       }
-      this.data.chats[groupJid] = {
+      this.ponerChat(groupJid, {
         id: groupJid,
         ...(metadata.subject ? { name: metadata.subject } : {}),
-      }
-      this.scheduleSave()
+      })
     } catch (err) {
       logger.warn({ err }, 'Store: error en preloadFromData')
     }
@@ -231,14 +260,13 @@ class WinsiStore {
 
     sock.ev.on('chats.upsert', (chats) => {
       for (const chat of chats) {
-        this.data.chats[chat.id] = {
+        this.ponerChat(chat.id, {
           id: chat.id,
           ...((chat as any).name ?? (chat as any).subject
             ? { name: (chat as any).name ?? (chat as any).subject }
             : {}),
-        }
+        })
       }
-      this.scheduleSave()
     })
 
     sock.ev.on('messages.upsert', ({ messages }) => {
@@ -263,9 +291,7 @@ class WinsiStore {
       }
 
       // Rotar si la tabla de contactos creció mucho
-      if (Object.keys(this.data.contacts).length > MAX_CONTACTS) {
-        this.trimContacts()
-      }
+      if (this.contactos.size > MAX_CONTACTS) this.trimContacts()
     })
 
     sock.ev.on('groups.update', (updates) => {
@@ -277,13 +303,6 @@ class WinsiStore {
     sock.ev.on('group-participants.update', ({ id }) => {
       this.schedulePreloadGroup(sock, id)
     })
-
-    if (this.saveInterval) clearInterval(this.saveInterval)
-    // Background save cada 60s — la escritura atómica lo hace seguro
-    this.saveInterval = setInterval(() => {
-      if (this.dirty) this.save()
-    }, 60_000)
-    this.saveInterval.unref()
   }
 
   // ─── Resolver JID ───────────────────────────────────────────────────────────
@@ -299,7 +318,7 @@ class WinsiStore {
       return { jid: mapped, name: this.nameMap.get(mapped) ?? mapped.replace('@s.whatsapp.net', '') }
     }
 
-    const contact = this.data.contacts[id]
+    const contact = this.contactos.get(id)
     if (contact) {
       const jid  = contact.id.endsWith('@s.whatsapp.net')
         ? contact.id
@@ -315,18 +334,17 @@ class WinsiStore {
 
   // ─── Getters ─────────────────────────────────────────────────────────────────
   getContact(jid: string): StoreContact | undefined {
-    return this.data.contacts[jid]
+    return this.contactos.get(jid)
   }
 
   getName(jid: string): string {
     return this.nameMap.get(jid)
-      ?? this.data.contacts[jid]?.name
-      ?? this.data.contacts[jid]?.notify
+      ?? this.contactos.get(jid)?.name
+      ?? this.contactos.get(jid)?.notify
       ?? jid.replace('@s.whatsapp.net', '').replace('@lid', '')
   }
 
-  get contacts() { return this.data.contacts }
-  get chats()    { return this.data.chats    }
+  get chats() { return this.chatsData }
 }
 
 export const winsiStore = new WinsiStore()

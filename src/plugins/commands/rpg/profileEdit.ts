@@ -1,7 +1,7 @@
 import type { Command, BotContext } from '../../../types/index.js'
 import { getUserData } from '@core/events.js'
-import { safeSend } from '@lib/media_sender.js'
-import { tx } from '@lib/i18n.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
+import { tx } from '@lib/util/i18n.js'
 
 // La descripción y el género del perfil. #perfil los mostraba desde siempre,
 // pero no había ningún comando para ponerlos.

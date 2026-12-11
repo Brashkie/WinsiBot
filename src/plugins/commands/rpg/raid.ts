@@ -2,15 +2,15 @@ import type { Command } from '../../../types/index.js'
 import {
   getUserData, isOnCooldown, setCooldown, getCooldownLeft, fmtCooldown,
 } from '@core/events.js'
-import { safeSend, sendCritical } from '@lib/media_sender.js'
+import { safeSend, sendCritical } from '@lib/whatsapp/media_sender.js'
 import { winsiStore } from '@core/store.js'
-import { ELEMENTO, VENTANA_REACCION } from '@lib/raid.js'
+import { ELEMENTO, VENTANA_REACCION } from '@lib/games/raid.js'
 import {
   atacar, aparecer, jefeActual, proximoJefe, avisosActivos, setAvisos, defJefe, barra,
-} from '@lib/raidWorld.js'
-import { horaLocal } from '@lib/utils.js'
-import { saludDe, esperaHasta, MIN_PELEAR, MAX as SALUD_MAX } from '@lib/health.js'
-import { tx } from '@lib/i18n.js'
+} from '@lib/games/raidWorld.js'
+import { horaLocal } from '@lib/util/utils.js'
+import { saludDe, esperaHasta, MIN_PELEAR, MAX as SALUD_MAX } from '@lib/games/health.js'
+import { tx } from '@lib/util/i18n.js'
 
 // Ver raidWorld.ts: un solo jefe para todos los grupos.
 //

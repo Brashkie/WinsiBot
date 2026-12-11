@@ -1,6 +1,6 @@
 import type { Command } from '../../../types/index.js'
 import { getUserData } from '@core/events/index.js'
-import { safeSend } from '@lib/media_sender.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
 
 // !addpremium @user 7   → 7 días de premium
 // !delpremium @user     → quita premium

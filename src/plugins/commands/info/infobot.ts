@@ -1,8 +1,8 @@
 import type { Command } from '../../../types/index.js'
 import { config } from '@config'
-import { sendWithMedia } from '@lib/media_sender.js'
+import { sendWithMedia } from '@lib/whatsapp/media_sender.js'
 import { commandRegistry } from '../index.js'
-import { versionDelBot } from '@lib/version.js'
+import { versionDelBot } from '@lib/util/version.js'
 
 function formatUptime(seconds: number): string {
   const d = Math.floor(seconds / 86400)

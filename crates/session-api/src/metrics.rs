@@ -11,8 +11,8 @@ use std::{
     time::Instant,
 };
 
-use axum::{extract::State, response::Json};
-use chrono::Utc;
+use crate::http::server::{extract::State, response::Json};
+use crate::util::clock::Utc;
 
 use crate::routes::AppState;
 
@@ -104,7 +104,7 @@ impl Metrics {
 
 // ── GET /metrics ──────────────────────────────────────────────────────────────
 
-pub async fn get_metrics(State(state): State<AppState>) -> Json<serde_json::Value> {
+pub fn get_metrics(State(state): State<AppState>) -> Json<serde_json::Value> {
     Json(serde_json::json!({
         "ok":      true,
         "metrics": state.metrics.snapshot(),

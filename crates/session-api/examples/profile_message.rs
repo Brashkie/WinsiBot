@@ -12,7 +12,8 @@
 
 use rusqlite::params;
 use std::time::Instant;
-use winsibot_session_api::{conversations, user_memory};
+use winsibot_session_api::ai::conversations;
+use winsibot_session_api::ai::user_memory;
 
 const PREVIOS: usize = 300_000;
 const MENSAJES: u64 = 6_400;

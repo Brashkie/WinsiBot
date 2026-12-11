@@ -408,8 +408,8 @@
 > | Comando | Cómo funciona | Modelo |
 > |---------|---------------|-------:|
 > | `anime` (upscale) | Anime4K — un algoritmo, no una red | ninguno |
-> | `removebg` | isnetis en ONNX Runtime | 168 MB |
-> | `toanime` | AnimeGANv2 en ONNX Runtime | 8 MB |
+> | `removebg` | isnetis | 168 MB |
+> | `toanime` | AnimeGANv2 | 8 MB |
 >
 > Los dos que usan modelo lo bajan **la primera vez** y lo dejan cacheado en
 > `data/models/`, así que el primer uso tarda bastante más que los siguientes.

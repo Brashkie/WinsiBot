@@ -2,7 +2,7 @@ import type { Command } from '../../../types/index.js'
 import {
   downloadYoutubeVideo, getYoutubeInfo, downloadBuffer,
   formatDuration,
-} from '@lib/downloader.js'
+} from '@lib/media/downloader.js'
 
 const QUALITY = '360'
 

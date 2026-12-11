@@ -1,15 +1,15 @@
 import type { Command } from '../../../types/index.js'
 import { getUserData, checkLevelUp, fmtCooldown } from '@core/events.js'
 import { acreditar } from '@core/economy.js'
-import { safeSend, sendCritical } from '@lib/media_sender.js'
-import { enData, leerJson, guardarJson, esObjeto } from '@lib/jsonFile.js'
-import { saludDe, herir, curar, MIN_PELEAR, MAX } from '@lib/health.js'
-import { tx } from '@lib/i18n.js'
+import { safeSend, sendCritical } from '@lib/whatsapp/media_sender.js'
+import { enData, leerJson, guardarJson, esObjeto } from '@lib/data/jsonFile.js'
+import { saludDe, herir, curar, MIN_PELEAR, MAX } from '@lib/games/health.js'
+import { tx } from '@lib/util/i18n.js'
 import {
   generar, nuevaTemporada, mover, repartoReliquia, progreso, deTexto, DIRECCION,
   type Exploracion, type Mapa,
-} from '@lib/exploration.js'
-import { recorte, imagenMapa } from '@lib/explorationMap.js'
+} from '@lib/games/exploration.js'
+import { recorte, imagenMapa } from '@lib/media/explorationMap.js'
 
 // #explorar: la cueva del grupo (ver exploration.ts). Una ficha para todo el
 // grupo; cada uno mueve cuando quiere, con su propia espera, y lo que aparece

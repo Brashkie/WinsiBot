@@ -2,9 +2,9 @@ import type { Command } from '../../../types/index.js'
 import type { WASocket } from '@whiskeysockets/baileys'
 import { getUserData } from '@core/events.js'
 import { moverSaldo } from '@core/economy.js'
-import { textoDeMotivo } from '@lib/ledger.js'
-import { sendCritical } from '@lib/media_sender.js'
-import { montoDe } from '@lib/amount.js'
+import { textoDeMotivo } from '@lib/games/ledger.js'
+import { sendCritical } from '@lib/whatsapp/media_sender.js'
+import { montoDe } from '@lib/games/amount.js'
 
 type Item = 'money' | 'diamonds' | 'exp'
 
@@ -47,7 +47,7 @@ export async function handleTransferConfirm(
     return true
   }
 
-  // La cuenta la decide Ada/SPARK en la Session API (ver lib/ledger.ts).
+  // La cuenta la decide Ada/SPARK en la Session API (ver lib/games/ledger.ts).
   const r = await moverSaldo({
     origen:  { jid: sender, campo: p.item },
     destino: { jid: p.to,   campo: p.item },

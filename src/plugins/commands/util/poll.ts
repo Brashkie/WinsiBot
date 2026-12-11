@@ -1,5 +1,5 @@
 import type { Command } from '../../../types/index.js'
-import { safeSend } from '@lib/media_sender.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
 
 // Encuesta NATIVA de WhatsApp: la cuenta de votos la lleva WhatsApp, así que
 // el bot no guarda nada, no tiene que escuchar votos, y el resultado se ve

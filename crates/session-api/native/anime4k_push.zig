@@ -1,7 +1,7 @@
 //! anime4k_push.zig — pushColor y pushGradient de Anime4K, de a 16 píxeles y sin saltos.
 //!
 //! Mismo cálculo que `push_color_rust` y `push_gradient_rust` en
-//! src/anime4k.rs, que son la referencia: los tests de Rust exigen que dé lo
+//! src/media/anime4k.rs, que son la referencia: los tests de Rust exigen que dé lo
 //! mismo BIT A BIT sobre imágenes al azar, como a la versión en C.
 //!
 //! Por qué no estaban vectorizados: cada píxel elige entre ocho direcciones

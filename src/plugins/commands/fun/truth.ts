@@ -1,5 +1,5 @@
 import type { Command } from '../../../types/index.js'
-import { randomChoice as pick } from '@lib/utils.js'
+import { randomChoice as pick } from '@lib/util/utils.js'
 
 const TRUTH_IMG = 'https://telegra.ph/file/069abbabe8e23828e560f.jpg'
 

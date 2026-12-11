@@ -1,7 +1,7 @@
 import type { Command } from '../../../types/index.js'
-import { safeSend } from '@lib/media_sender.js'
-import { miembros, esElBot } from '@lib/members.js'
-import { contarPaises, bandera } from '@lib/countries.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
+import { miembros, esElBot } from '@lib/whatsapp/members.js'
+import { contarPaises, bandera } from '@lib/util/countries.js'
 
 // #paises: de dónde son los miembros del grupo, por el prefijo de su número.
 // En grupos con LID, el número de algunos no está a la vista: esos se cuentan

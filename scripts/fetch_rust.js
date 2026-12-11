@@ -59,9 +59,8 @@ async function main() {
   // la API vieja para siempre.
   if (yaEsta(DEST, exe, v)) return
 
-  // Mac Intel no tiene binario publicado (`ort` no encuentra ONNX Runtime para
-  // ese target, así que el workflow ni lo intenta); Windows en ARM sí.
-  const t = target({ macIntel: false, winArm: true })
+  // Mac Intel tiene binario desde la 9.6: hasta la 9.5 lo impedía ONNX Runtime.
+  const t = target({ macIntel: true, winArm: true })
   if (!t) salir(`no publicamos binario para ${platform()}-${arch()}`)
 
   console.log(`  ◈ Bajando binario de Rust v${v} para ${t}...`)

@@ -1,12 +1,12 @@
-import { Hono } from 'hono'
-import { objeto } from '@lib/validate.js'
+import { Router } from '../http.js'
+import { objeto } from '@lib/util/validate.js'
 import { getGroupConfig, setGroupConfig } from '@core/events.js'
-import { OPTIONS, type BoolKey } from '@lib/groupToggles.js'
+import { OPTIONS, type BoolKey } from '@lib/whatsapp/groupToggles.js'
 import { getSessionFrom } from '../middleware.js'
 import { getAdminGroups, isGroupAdmin } from '../groupsInfo.js'
 import { broadcast } from '../ws.js'
 
-export const groupsRoutes = new Hono()
+export const groupsRoutes = new Router()
 
 async function requireGroupAdmin(jid: string, groupJid: string, role: string): Promise<boolean> {
   if (role === 'owner') return true

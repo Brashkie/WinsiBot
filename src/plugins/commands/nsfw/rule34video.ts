@@ -1,7 +1,7 @@
 import type { Command } from '../../../types/index.js'
 import { getGroupConfig, getUserData, chargeEmbers } from '@core/events.js'
-import { searchRule34Video, getRule34VideoDetails } from '@lib/rule34video.js'
-import { downloadBuffer } from '@lib/downloader.js'
+import { searchRule34Video, getRule34VideoDetails } from '@lib/media/rule34video.js'
+import { downloadBuffer } from '@lib/media/downloader.js'
 
 const EMBER_COST = 1
 

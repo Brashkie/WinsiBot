@@ -1,8 +1,8 @@
 import type { BotContext } from '../../types/index.js'
-import { safeSend } from '@lib/media_sender.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
 import { commandRegistry } from '@plugins/commands/index.js'
-import { createCache, registerCache } from '@lib/cacheManager.js'
-import { t } from '@lib/i18n.js'
+import { createCache, registerCache } from '@lib/data/cacheManager.js'
+import { t } from '@lib/util/i18n.js'
 
 // periodicClear:false — la limpieza global cada 20min de cacheManager
 // borraría los cooldowns en curso, dejando pasar de nuevo a todo el mundo

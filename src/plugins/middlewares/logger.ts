@@ -1,7 +1,7 @@
 import type { BotContext } from '../../types/index.js'
 import { color, themes, ascii } from 'ansimax'
-import { anchoTerminal, cortar } from '@lib/terminal.js'
-import { jidParaLog, textoParaLog } from '@lib/phoneGuard.js'
+import { anchoTerminal, cortar } from '@lib/util/terminal.js'
+import { jidParaLog, textoParaLog } from '@lib/whatsapp/phoneGuard.js'
 // La hora de Lima con Intl, que Node ya trae. Era moment-timezone, con su base
 // de zonas horarias entera en memoria, para formatear HH:mm:ss en cada mensaje.
 // El formateador se arma una vez: crearlo es lo caro, usarlo no.
@@ -11,7 +11,7 @@ const HORA_LIMA = new Intl.DateTimeFormat('en-GB', {
 import { countMessage } from '@core/botStats.js'
 import { config } from '@config'
 
-// Con el número tapado (lib/phoneGuard.ts); LOG_NUMEROS=completo lo muestra.
+// Con el número tapado (lib/whatsapp/phoneGuard.ts); LOG_NUMEROS=completo lo muestra.
 function formatJid(jid: string): string {
   return jidParaLog(jid).replace('@s.whatsapp.net', '').replace('@g.us', '')
 }
@@ -56,7 +56,7 @@ export async function loggerMiddleware(ctx: BotContext): Promise<boolean> {
   // así que no se pierde nada de trazabilidad real, solo se achica lo que
   // se pinta en vivo en consola para lo que no es un comando.
   // Lo que varía (el texto, el nombre) se corta para que la caja o el renglón
-  // entren en la terminal: en Termux vertical se partían. Ver lib/terminal.ts.
+  // entren en la terminal: en Termux vertical se partían. Ver lib/util/terminal.ts.
   const ancho = anchoTerminal()
   if (isCmd) {
     const body = [

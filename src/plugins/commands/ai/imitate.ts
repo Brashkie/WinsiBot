@@ -1,6 +1,6 @@
 import type { Command } from '../../../types/index.js'
-import { safeSend }    from '@lib/media_sender.js'
-import { hepein }      from '@lib/hepein.js'
+import { safeSend }    from '@lib/whatsapp/media_sender.js'
+import { hepein }      from '@lib/whatsapp/hepein.js'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 

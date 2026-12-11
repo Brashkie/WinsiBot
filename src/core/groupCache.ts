@@ -5,8 +5,8 @@
 // pagar un fetch extra.
 
 import type { WASocket, GroupMetadata } from '@whiskeysockets/baileys'
-import { createCache, registerCache } from '@lib/cacheManager.js'
-import { conocer } from '@lib/phoneGuard.js'
+import { createCache, registerCache } from '@lib/data/cacheManager.js'
+import { conocer } from '@lib/whatsapp/phoneGuard.js'
 
 const GROUP_META_TTL = 5 * 60 * 1000
 
@@ -47,7 +47,7 @@ export function setGroupMetadata(jid: string, metadata: GroupMetadata): void {
   conocerMiembros(metadata)
 }
 
-/** Los números de los miembros son de alguien: se tapan al salir (ver lib/phoneGuard.ts). */
+/** Los números de los miembros son de alguien: se tapan al salir (ver lib/whatsapp/phoneGuard.ts). */
 function conocerMiembros(metadata: GroupMetadata): void {
   for (const p of metadata.participants ?? []) {
     const q = p as typeof p & { lid?: string; jid?: string; phoneNumber?: string }

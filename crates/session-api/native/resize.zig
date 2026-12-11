@@ -1,7 +1,7 @@
 //! resize.zig — redimensionado bicúbico (Catmull-Rom) de RGBA, vectorizado.
 //!
 //! Hace lo mismo que `image::imageops::resize(.., FilterType::CatmullRom)`, y
-//! da lo mismo BIT A BIT: los tests de src/resize.rs lo comparan contra el
+//! da lo mismo BIT A BIT: los tests de src/media/resize.rs lo comparan contra el
 //! crate. Para eso:
 //!
 //!   - los pesos los calcula Rust con la fórmula exacta del crate, y acá solo

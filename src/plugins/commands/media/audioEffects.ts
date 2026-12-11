@@ -1,9 +1,9 @@
 import type { Command, BotContext } from '../../../types/index.js'
 import { downloadMediaMessage } from '@whiskeysockets/baileys'
 import { getGroupConfig } from '@core/events.js'
-import { safeSend } from '@lib/media_sender.js'
-import { EFECTOS, MAX_SEGUNDOS, aplicarEfecto, type Efecto } from '@lib/audioFx.js'
-import { tx } from '@lib/i18n.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
+import { EFECTOS, MAX_SEGUNDOS, aplicarEfecto, type Efecto } from '@lib/media/audioFx.js'
+import { tx } from '@lib/util/i18n.js'
 import { logger } from '@core/logger.js'
 
 // Efectos de audio: #nightcore, #bass, #reverb… (la lista está en audioFx.ts).

@@ -5,7 +5,7 @@ import {
   type QuizCategory,
   type QuizDifficulty,
   type QuizProfile,
-} from '@lib/quiz.js'
+} from '@lib/games/quiz.js'
 
 const CATEGORIES  = new Set<QuizCategory>(['javascript', 'python', 'algoritmos', 'web', 'general'])
 const DIFFICULTIES = new Set<QuizDifficulty>(['fácil', 'medio', 'difícil', 'experto', 'extremo'])

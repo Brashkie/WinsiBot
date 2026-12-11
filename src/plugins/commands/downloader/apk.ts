@@ -1,7 +1,7 @@
 import type { Command } from '../../../types/index.js'
-import { sendCarousel, type CarouselCard } from '@lib/interactive.js'
+import { sendCarousel, type CarouselCard } from '@lib/whatsapp/interactive.js'
 import { config } from '@config'
-import axios from 'axios'
+import { web } from '@lib/util/web.js'
 
 interface AptoideFile {
   vername?:  string
@@ -48,7 +48,7 @@ const command: Command = {
 
     let apps: AptoideApp[] = []
     try {
-      const res = await axios.get<AptoideResponse>(
+      const res = await web.get<AptoideResponse>(
         `https://ws75.aptoide.com/api/7/apps/search?query=${encodeURIComponent(query)}&limit=5`,
         {
           timeout: 12_000,

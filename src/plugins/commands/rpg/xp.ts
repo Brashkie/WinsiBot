@@ -1,5 +1,5 @@
 import type { Command } from '../../../types/index.js'
-import { saludDe } from '@lib/health.js'
+import { saludDe } from '@lib/games/health.js'
 import { getUserData, expForLevel } from '@core/events.js'
 
 const bar = (cur: number, max: number, len = 8) => {

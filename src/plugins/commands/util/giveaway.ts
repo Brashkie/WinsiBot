@@ -1,10 +1,10 @@
 import type { Command } from '../../../types/index.js'
-import { safeSend } from '@lib/media_sender.js'
-import { parsearCuando, falta } from '@lib/when.js'
-import { cuantosGanadores, elegirGanadores } from '@lib/raffle.js'
-import { miembros, esElBot } from '@lib/members.js'
-import { sorteoDe, crear, anotar, cancelar, cerrar } from '@lib/giveaways.js'
-import { fechaHoraLocal } from '@lib/utils.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
+import { parsearCuando, falta } from '@lib/util/when.js'
+import { cuantosGanadores, elegirGanadores } from '@lib/games/raffle.js'
+import { miembros, esElBot } from '@lib/whatsapp/members.js'
+import { sorteoDe, crear, anotar, cancelar, cerrar } from '@lib/games/giveaways.js'
+import { fechaHoraLocal } from '@lib/util/utils.js'
 
 // #sorteo: con inscripción y hora de cierre (giveaways.ts), o al instante
 // entre los miembros del grupo (`#sorteo rapido`).

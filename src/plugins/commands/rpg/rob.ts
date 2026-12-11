@@ -4,9 +4,9 @@ import {
   isOnCooldown, setCooldown, getCooldownLeft, fmtCooldown,
 } from '@core/events.js'
 import { moverSaldo } from '@core/economy.js'
-import { textoDeMotivo } from '@lib/ledger.js'
-import { randomNumber as rand } from '@lib/utils.js'
-import { sendCritical } from '@lib/media_sender.js'
+import { textoDeMotivo } from '@lib/games/ledger.js'
+import { randomNumber as rand } from '@lib/util/utils.js'
+import { sendCritical } from '@lib/whatsapp/media_sender.js'
 
 const CD      = 2 * 60 * 60_000
 const MAX_ROB = 4_000

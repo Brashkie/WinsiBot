@@ -1,5 +1,5 @@
 //! Codificar la salida de un comando de imagen: PNG contra JPEG, y el JPEG
-//! del crate `image` contra el propio en C y Zig.
+//! en Rust contra el propio en C y Zig.
 //!
 //!   cargo bench -p winsibot-session-api --features native --bench codec
 //!
@@ -7,21 +7,12 @@
 //! texto, degradados y bordes, que es lo que producen #lego y #upscale.
 
 use criterion::{black_box, criterion_group, criterion_main, Criterion};
-use image::codecs::png::{CompressionType, FilterType, PngEncoder};
-use image::ImageEncoder;
-use winsibot_session_api::jpeg;
+use winsibot_session_api::media::imaging as image;
+use winsibot_session_api::media::jpeg;
+use winsibot_session_api::media::png::{self, Compresion};
 
-fn png(img: &image::RgbImage, c: CompressionType) -> Vec<u8> {
-    let mut v = Vec::new();
-    PngEncoder::new_with_quality(&mut v, c, FilterType::Adaptive)
-        .write_image(
-            img.as_raw(),
-            img.width(),
-            img.height(),
-            image::ExtendedColorType::Rgb8,
-        )
-        .unwrap();
-    v
+fn a_png(img: &image::RgbImage, c: Compresion) -> Vec<u8> {
+    png::codificar(img.as_raw(), img.width(), img.height(), 3, c).unwrap()
 }
 
 fn codec(c: &mut Criterion) {
@@ -31,13 +22,13 @@ fn codec(c: &mut Criterion) {
 
     let mut g = c.benchmark_group("salida 1536x1024");
     g.sample_size(20);
-    g.bench_function("png por defecto", |b| {
-        b.iter(|| png(black_box(&img), CompressionType::Default))
+    g.bench_function("png normal", |b| {
+        b.iter(|| a_png(black_box(&img), Compresion::Normal))
     });
     g.bench_function("png rapido", |b| {
-        b.iter(|| png(black_box(&img), CompressionType::Fast))
+        b.iter(|| a_png(black_box(&img), Compresion::Rapida))
     });
-    g.bench_function("jpeg crate image", |b| {
+    g.bench_function("jpeg rust", |b| {
         b.iter(|| jpeg::codificar_image(black_box(&img), jpeg::CALIDAD))
     });
     #[cfg(feature = "native")]
@@ -47,8 +38,8 @@ fn codec(c: &mut Criterion) {
     g.finish();
 
     eprintln!(
-        "\n  tamaños: png {} KB · jpeg image {} KB",
-        png(&img, CompressionType::Default).len() / 1024,
+        "\n  tamaños: png {} KB · jpeg rust {} KB",
+        a_png(&img, Compresion::Normal).len() / 1024,
         jpeg::codificar_image(&img, jpeg::CALIDAD).len() / 1024
     );
     #[cfg(feature = "native")]

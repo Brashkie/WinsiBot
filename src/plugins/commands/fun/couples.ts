@@ -1,8 +1,8 @@
 import type { Command } from '../../../types/index.js'
-import { safeSend } from '@lib/media_sender.js'
-import { miembros, esElBot } from '@lib/members.js'
-import { elegirGanadores } from '@lib/raffle.js'
-import { compatibilidad } from '@lib/ship.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
+import { miembros, esElBot } from '@lib/whatsapp/members.js'
+import { elegirGanadores } from '@lib/games/raffle.js'
+import { compatibilidad } from '@lib/games/ship.js'
 
 // #parejas: parejas al azar entre los miembros del grupo, con su
 // compatibilidad de #ship. Hasta 5, para no mencionar a medio grupo.

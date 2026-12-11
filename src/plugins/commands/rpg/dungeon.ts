@@ -1,11 +1,11 @@
 import type { Command } from '../../../types/index.js'
-import { safeSend, sendCritical } from '@lib/media_sender.js'
-import { NIVELES, VIDA_MAX, SI_CAEN, POR_TERMINAR } from '@lib/dungeon.js'
+import { safeSend, sendCritical } from '@lib/whatsapp/media_sender.js'
+import { NIVELES, VIDA_MAX, SI_CAEN, POR_TERMINAR } from '@lib/games/dungeon.js'
 import {
   abrir, abrirPuerta, deHoy, retirarse, ranking, salasDelNivel, poderGrupo,
   type Cobro, type Expedicion,
-} from '@lib/expeditions.js'
-import { barra } from '@lib/raid.js'
+} from '@lib/games/expeditions.js'
+import { barra } from '@lib/games/raid.js'
 
 // La mazmorra del día: ver dungeon.ts (el mapa y las reglas) y
 // expeditions.ts (una por grupo y por día).

@@ -2,14 +2,14 @@ import type { WASocket, WAMessage } from '@whiskeysockets/baileys'
 import type { Command } from '../../../types/index.js'
 import { getUserData } from '@core/events.js'
 import { cambiarSaldos } from '@core/economy.js'
-import { textoDeMotivo } from '@lib/ledger.js'
-import { montoDe } from '@lib/amount.js'
+import { textoDeMotivo } from '@lib/games/ledger.js'
+import { montoDe } from '@lib/games/amount.js'
 import { logger } from '@core/logger.js'
-import { safeSend, sendCritical } from '@lib/media_sender.js'
-import { ApuestasAbiertas } from '@lib/openBets.js'
+import { safeSend, sendCritical } from '@lib/whatsapp/media_sender.js'
+import { ApuestasAbiertas } from '@lib/games/openBets.js'
 import {
   type Carta, mazo, mostrar, mejorMano, nombreMano, resolver,
-} from '@lib/poker.js'
+} from '@lib/games/poker.js'
 
 // Casino Hold'em contra la casa (ver poker.ts). Igual que #bj: lo apostado se
 // descuenta al apostar y se anota en data/poker.json, para devolverlo si un

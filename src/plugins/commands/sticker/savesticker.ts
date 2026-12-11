@@ -1,7 +1,7 @@
 import type { Command } from '../../../types/index.js'
 import type { SavedSticker } from '@core/events.js'
 import { getUserData, patchUserData } from '@core/events.js'
-import { saveStickerFile, MAX_GUARDADOS } from '@lib/stickerVault.js'
+import { saveStickerFile, MAX_GUARDADOS } from '@lib/media/stickerVault.js'
 import { downloadMediaMessage } from '@whiskeysockets/baileys'
 
 const MAX_SAVED_STICKERS = MAX_GUARDADOS

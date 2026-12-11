@@ -1,5 +1,5 @@
 import type { Command } from '../../../types/index.js'
-import { ExpressionEvaluator, ScientificCalculator, StatisticsCalculator } from '@lib/calculator.js'
+import { ExpressionEvaluator, ScientificCalculator, StatisticsCalculator } from '@lib/util/calculator.js'
 
 const calc   = new ScientificCalculator()
 const stats  = new StatisticsCalculator()

@@ -1,8 +1,8 @@
 import type { BotContext } from '../../../types/index.js'
 import { commandRegistry } from '../index.js'
-import { safeSend } from '@lib/media_sender.js'
-import { t } from '@lib/i18n.js'
-import { parecidos } from '@lib/similar.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
+import { t } from '@lib/util/i18n.js'
+import { parecidos } from '@lib/util/similar.js'
 
 // Un comando que no existe: avisar en el idioma de quien escribió y, si se
 // parece a uno que sí existe (#trabajr, #menú), sugerirlo.

@@ -1,5 +1,5 @@
 import type { Command } from '../../../types/index.js'
-import { sendRandomMeme } from '@lib/meme.js'
+import { sendRandomMeme } from '@lib/media/meme.js'
 
 const MEME_JSON = 'https://raw.githubusercontent.com/Brashkie/module/refs/heads/main/public/random/meme.json'
 

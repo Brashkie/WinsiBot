@@ -1,6 +1,6 @@
 import type { WASocket } from '@whiskeysockets/baileys'
 import { getGroupConfig } from './index.js'
-import { getNumber } from '@lib/jid_utils.js'
+import { getNumber } from '@lib/whatsapp/jid_utils.js'
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  antitraba — elimina mensajes que pueden trabarse el chat o el dispositivo

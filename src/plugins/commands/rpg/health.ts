@@ -1,10 +1,10 @@
 import type { Command } from '../../../types/index.js'
 import { getUserData, fmtCooldown } from '@core/events.js'
 import { cobrarReservando } from '@core/economy.js'
-import { textoDeMotivo } from '@lib/ledger.js'
-import { safeSend, sendCritical } from '@lib/media_sender.js'
-import { saludDe, curar, esperaHasta, costoHospital, MAX, MIN_PELEAR, POCION } from '@lib/health.js'
-import { barra } from '@lib/raid.js'
+import { textoDeMotivo } from '@lib/games/ledger.js'
+import { safeSend, sendCritical } from '@lib/whatsapp/media_sender.js'
+import { saludDe, curar, esperaHasta, costoHospital, MAX, MIN_PELEAR, POCION } from '@lib/games/health.js'
+import { barra } from '@lib/games/raid.js'
 
 // #salud, #curar y #hospital (ver health.ts). La salud baja con el
 // contraataque del jefe del raid y se recupera sola; esto es para no esperar.

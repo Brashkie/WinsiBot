@@ -13,7 +13,8 @@
 //! Sobre una base en una carpeta temporal, con el mismo esquema que la real.
 
 use criterion::{black_box, criterion_group, criterion_main, Criterion};
-use winsibot_session_api::{conversations, user_memory};
+use winsibot_session_api::ai::conversations;
+use winsibot_session_api::ai::user_memory;
 
 fn base() -> conversations::ConvDb {
     let dir = std::env::temp_dir().join(format!("winsi-bench-msg-{}", std::process::id()));

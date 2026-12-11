@@ -1,7 +1,7 @@
 import type { Command } from '../../../types/index.js'
 import { getUserData } from '@core/events.js'
 import { getUserInventory } from './rollwaifu.js'
-import { safeSend } from '@lib/media_sender.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
 
 const PAGE_SIZE = 20
 

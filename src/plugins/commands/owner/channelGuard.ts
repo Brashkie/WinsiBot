@@ -1,7 +1,7 @@
 import type { Command } from '../../../types/index.js'
-import { safeSend } from '@lib/media_sender.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
 import { getGroupConfig, groupConfigs, setGroupConfig } from '@core/events/index.js'
-import { leerCanal } from '@lib/channelGuard.js'
+import { leerCanal } from '@lib/whatsapp/channelGuard.js'
 
 const command: Command = {
   name:        'canal',

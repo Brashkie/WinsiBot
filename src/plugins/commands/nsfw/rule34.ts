@@ -1,6 +1,6 @@
 import type { Command } from '../../../types/index.js'
 import { getGroupConfig, getUserData, chargeEmbers } from '@core/events.js'
-import { searchRule34, isImagePost, Rule34AuthError } from '@lib/rule34.js'
+import { searchRule34, isImagePost, Rule34AuthError } from '@lib/media/rule34.js'
 
 const EMBER_COST = 1
 

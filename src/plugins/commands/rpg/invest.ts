@@ -1,12 +1,12 @@
 import type { Command } from '../../../types/index.js'
-import { safeSend, sendCritical } from '@lib/media_sender.js'
+import { safeSend, sendCritical } from '@lib/whatsapp/media_sender.js'
 import { logger } from '@core/logger.js'
 import { getUserData, isOnCooldown, setCooldown, getCooldownLeft, fmtCooldown } from '@core/events.js'
 import { cambiarSaldos } from '@core/economy.js'
-import { textoDeMotivo } from '@lib/ledger.js'
-import { ApuestasAbiertas } from '@lib/openBets.js'
-import { resolveSymbol, fmtPrice, fmtPct, trendArrow, TIMEFRAMES } from '@lib/market.js'
-import { montoDe } from '@lib/amount.js'
+import { textoDeMotivo } from '@lib/games/ledger.js'
+import { ApuestasAbiertas } from '@lib/games/openBets.js'
+import { resolveSymbol, fmtPrice, fmtPct, trendArrow, TIMEFRAMES } from '@lib/games/market.js'
+import { montoDe } from '@lib/games/amount.js'
 
 // ─── Apuestas pendientes (una por usuario) ─────────────────────────────────────
 

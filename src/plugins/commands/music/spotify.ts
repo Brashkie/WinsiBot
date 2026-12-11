@@ -1,6 +1,6 @@
 import type { Command } from '../../../types/index.js'
 import { config } from '@config'
-import { buscarPista } from '@lib/spotify.js'
+import { buscarPista } from '@lib/media/spotify.js'
 
 const command: Command = {
   name: 'spotify',

@@ -1,5 +1,5 @@
 import type { Command } from '../../../types/index.js'
-import { safeSend } from '@lib/media_sender.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
 
 // Abrir y cerrar el grupo: cerrado, solo los admins pueden escribir.
 // `#cerrar` y `#abrir` son atajos de `#grupo cerrar` y `#grupo abrir`.

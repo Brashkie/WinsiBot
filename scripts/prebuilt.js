@@ -18,9 +18,8 @@ import { join } from 'node:path'
  * el de Linux: usa la libc Bionic, no glibc. Confundirlos da un binario que
  * descarga bien y no arranca.
  *
- * Lo que cada proyecto publica de más: `macIntel`, binario para Mac Intel —la
- * Session API no, porque `ort` no tiene ONNX Runtime para ese target; Cosxamix
- * sí—, y `winArm`, para Windows en ARM —la Session API sí, Cosxamix no—.
+ * Lo que cada proyecto publica de más: `macIntel`, binario para Mac Intel —los
+ * dos; la Session API, desde la 9.6—, y `winArm`, para Windows en ARM —la Session API sí, Cosxamix no—.
  * Devolver null para lo que no se publica avisa de entrada, en vez de salir a
  * pedir un archivo que nunca va a estar y reportar un 404 que parece una
  * release rota.

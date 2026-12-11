@@ -1,6 +1,5 @@
-import { Hono } from 'hono'
-import { getCookie, setCookie, deleteCookie } from 'hono/cookie'
-import { textoEntre, objeto } from '@lib/validate.js'
+import { Router, getCookie, setCookie, deleteCookie, type Context } from '../http.js'
+import { textoEntre, objeto } from '@lib/util/validate.js'
 import { startLogin, checkConfirmed, getSession, destroySession } from '../auth.js'
 import { subBots } from '@plugins/commands/jadibot/serbot.js'
 import { getAdminGroups } from '../groupsInfo.js'
@@ -11,7 +10,7 @@ export const SESSION_COOKIE = 'winsi_session'
 const LOGIN_COOKIE = 'winsi_login'
 
 
-export const authRoutes = new Hono()
+export const authRoutes = new Router()
 
 authRoutes.post('/start', async (c) => {
   const body = await c.req.json().catch(() => null)
@@ -55,7 +54,7 @@ authRoutes.post('/logout', (c) => {
 
 // GET /api/me — montado aparte en server.ts (no vive bajo /auth).
 export function meHandler() {
-  return async (c: import('hono').Context) => {
+  return async (c: Context) => {
     const token   = getCookie(c, SESSION_COOKIE)
     const session = getSession(token)
     if (!session) return c.json({ error: 'No autenticado' }, 401)

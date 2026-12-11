@@ -1,6 +1,6 @@
 import type { Command } from '../../../types/index.js'
 import { getUserData, patchUserData } from '@core/events.js'
-import { deleteStickerFile } from '@lib/stickerVault.js'
+import { deleteStickerFile } from '@lib/media/stickerVault.js'
 
 const command: Command = {
   name:        'delsticker',

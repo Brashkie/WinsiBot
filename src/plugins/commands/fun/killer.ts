@@ -1,11 +1,11 @@
 import type { Command } from '../../../types/index.js'
 import { logger } from '@core/logger.js'
-import { safeSend } from '@lib/media_sender.js'
-import { Mesas, nuevoJugador, type JugadorPrivado } from '@lib/privateGame.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
+import { Mesas, nuevoJugador, type JugadorPrivado } from '@lib/games/privateGame.js'
 import {
   type Rol, MIN_JUGADORES, MAX_JUGADORES, NOMBRE_ROL,
   repartir, resolverNoche, contarVotos, ganador, puedeSalvar,
-} from '@lib/killer.js'
+} from '@lib/games/killer.js'
 import { acreditar } from '@core/economy.js'
 
 // "Asesino en el chat": ver killer.ts para las reglas.

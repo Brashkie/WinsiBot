@@ -28,14 +28,73 @@ pub struct Config {
     pub alert_webhook_url: Option<String>,
 }
 
+/// Las variables de un `.env`: `CLAVE=valor` por línea, con `export` delante o
+/// no, el valor entre comillas simples o dobles o suelto (y entonces un `#`
+/// después de un espacio empieza un comentario). Las líneas que no son eso se
+/// ignoran.
+pub fn parsear_env(texto: &str) -> Vec<(String, String)> {
+    let mut salida = Vec::new();
+    for linea in texto.lines() {
+        let linea = linea.trim();
+        if linea.is_empty() || linea.starts_with('#') {
+            continue;
+        }
+        let linea = linea.strip_prefix("export ").unwrap_or(linea);
+        let Some((clave, valor)) = linea.split_once('=') else {
+            continue;
+        };
+        let clave = clave.trim();
+        if clave.is_empty()
+            || !clave
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '.')
+        {
+            continue;
+        }
+        let valor = valor.trim();
+        let valor = if let Some(v) = valor.strip_prefix('"').and_then(|v| v.split_once('"')) {
+            v.0.replace("\\n", "\n")
+        } else if let Some(v) = valor.strip_prefix('\'').and_then(|v| v.split_once('\'')) {
+            v.0.to_string()
+        } else {
+            valor.split(" #").next().unwrap_or("").trim().to_string()
+        };
+        salida.push((clave.to_string(), valor));
+    }
+    salida
+}
+
+/// Carga el primer `.env` que encuentra subiendo desde la carpeta de trabajo,
+/// sin pisar lo que ya está en el entorno. La API corre en
+/// `data/session-api/`, así que el que encuentra es el del bot. Hasta la 9.5
+/// lo hacía `dotenvy`.
+fn cargar_env() {
+    let Ok(mut dir) = std::env::current_dir() else {
+        return;
+    };
+    loop {
+        if let Ok(texto) = std::fs::read_to_string(dir.join(".env")) {
+            for (k, v) in parsear_env(&texto) {
+                if std::env::var_os(&k).is_none() {
+                    std::env::set_var(k, v);
+                }
+            }
+            return;
+        }
+        if !dir.pop() {
+            return;
+        }
+    }
+}
+
 impl Config {
     pub fn load() -> Self {
-        let _ = dotenvy::dotenv();
+        cargar_env();
 
         // ── Un solo nombre para la clave, y un solo sitio para el puerto ─────
         //
         // Esto estaba roto de una forma que no se veía. El servidor leía
-        // `API_KEY` y `PORT`; el cliente de TypeScript (`lib/session.ts`) usa
+        // `API_KEY` y `PORT`; el cliente de TypeScript (`lib/api/session.ts`) usa
         // `SESSION_API_KEY` y `SESSION_API_URL`, y `.env.example` documenta
         // esos dos y **ninguno** de los primeros. O sea que siguiendo el
         // ejemplo al pie de la letra la API no arrancaba: panic al cargar la
@@ -109,7 +168,7 @@ impl Config {
 
 #[cfg(test)]
 mod tests {
-    use super::puerto_de_url;
+    use super::{parsear_env, puerto_de_url};
 
     #[test]
     fn saca_el_puerto_de_una_url_normal() {
@@ -134,6 +193,32 @@ mod tests {
         assert_eq!(puerto_de_url("http://127.0.0.1"), None);
         assert_eq!(puerto_de_url("http://localhost/health"), None);
         assert_eq!(puerto_de_url(""), None);
+    }
+
+    #[test]
+    fn el_env_como_lo_leia_dotenvy() {
+        let v = parsear_env(concat!(
+            "# comentario\n",
+            "\n",
+            "A=1\n",
+            "export B = dos \n",
+            "C=\"con # adentro\" \n",
+            "D='simple'\n",
+            "E=suelto # nota\n",
+            "F=\"a\\nb\"\n",
+            "mal\n",
+            "=sin\n",
+            "G=\n",
+        ));
+        let get = |k: &str| v.iter().find(|(c, _)| c == k).map(|(_, x)| x.as_str());
+        assert_eq!(get("A"), Some("1"));
+        assert_eq!(get("B"), Some("dos"));
+        assert_eq!(get("C"), Some("con # adentro"));
+        assert_eq!(get("D"), Some("simple"));
+        assert_eq!(get("E"), Some("suelto"));
+        assert_eq!(get("F"), Some("a\nb"));
+        assert_eq!(get("G"), Some(""));
+        assert_eq!(v.len(), 7);
     }
 
     #[test]

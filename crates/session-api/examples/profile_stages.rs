@@ -12,9 +12,13 @@
 //! `GUARDAR=salida.jpg` escribe el JPEG, para mirarlo con otro decodificador.
 
 use std::time::Instant;
+use winsibot_session_api::media::imaging as image;
 
-use winsibot_session_api::anime4k::{self, A4K_FUERZA_COLOR, A4K_FUERZA_GRADIENTE, A4K_PASADAS};
-use winsibot_session_api::{jpeg, resize};
+use winsibot_session_api::media::anime4k::{
+    self, A4K_FUERZA_COLOR, A4K_FUERZA_GRADIENTE, A4K_PASADAS,
+};
+use winsibot_session_api::media::jpeg;
+use winsibot_session_api::media::resize;
 
 fn mediana<T>(vueltas: u32, mut f: impl FnMut() -> T) -> (f64, T) {
     let mut t = Vec::new();
@@ -41,12 +45,12 @@ fn main() {
         "hilos: {} · backends {:?} · Zig en {} · pasada {:?}",
         anime4k::hilos(),
         anime4k::elegido(),
-        winsibot_session_api::simd::nombre(),
+        winsibot_session_api::util::simd::nombre(),
         anime4k::variante()
     );
     println!(
         "plataforma: {}",
-        winsibot_session_api::platform::detect().summary()
+        winsibot_session_api::util::platform::detect().summary()
     );
 
     let (t_dec, img) = mediana(v, || image::load_from_memory(&bytes).unwrap());
@@ -149,7 +153,7 @@ fn main() {
         jpeg::codificar(&anime4k::sin_alfa(&b), jpeg::CALIDAD)
     });
     let (t_ahora, jpg_ahora) = mediana(v, || {
-        let (b, _, _) = winsibot_session_api::vision::upscale_rgba(&bytes, escala).unwrap();
+        let (b, _, _) = winsibot_session_api::media::vision::upscale_rgba(&bytes, escala).unwrap();
         jpeg::codificar_rgba(&b, jpeg::CALIDAD)
     });
     assert_eq!(

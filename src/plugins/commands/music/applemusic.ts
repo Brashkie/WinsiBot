@@ -1,5 +1,5 @@
 import type { Command } from '../../../types/index.js'
-import axios from 'axios'
+import { web } from '@lib/util/web.js'
 
 interface ITunesTrack {
   trackName?:      string
@@ -39,7 +39,7 @@ const command: Command = {
       return
     }
 
-    const res = await axios.get<ITunesResponse>('https://itunes.apple.com/search', {
+    const res = await web.get<ITunesResponse>('https://itunes.apple.com/search', {
       params:  { term: query, entity: 'song', limit: 1 },
       timeout: 10_000,
     }).catch(() => null)

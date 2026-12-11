@@ -1,8 +1,8 @@
 import type { Command }    from '../../../types/index.js'
 import type { WAMessage }  from '@whiskeysockets/baileys'
 import { downloadMediaMessage, S_WHATSAPP_NET } from '@whiskeysockets/baileys'
-import { safeSend }             from '@lib/media_sender.js'
-import { convertirImagen }      from '@lib/imageApi.js'
+import { safeSend }             from '@lib/whatsapp/media_sender.js'
+import { convertirImagen }      from '@lib/media/imageApi.js'
 
 // La foto de perfil, sin sharp (9.4.0). `sock.updateProfilePicture` la prepara
 // con sharp o jimp —cuadrada de 640, JPEG calidad 50— y sin ninguno falla.

@@ -1,8 +1,8 @@
 import type { Command } from '../../../types/index.js'
 import { config } from '@config'
-import { safeSend } from '@lib/media_sender.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
 import { getGroupMetadata } from '@core/groupCache.js'
-import { tx } from '@lib/i18n.js'
+import { tx } from '@lib/util/i18n.js'
 
 // #suggest / #report: una sugerencia o un error, directo al privado del dueño
 // del bot, con quién lo manda y desde qué grupo. La espera larga es a

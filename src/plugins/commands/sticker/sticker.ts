@@ -1,9 +1,9 @@
 import type { Command } from '../../../types/index.js'
 import { downloadMediaMessage } from '@whiskeysockets/baileys'
 import { getUserData } from '@core/events.js'
-import { safeSend } from '@lib/media_sender.js'
-import { stickerDe, cambiarMeta, metaDe, leerMeta } from '@lib/sticker.js'
-import { tx } from '@lib/i18n.js'
+import { safeSend } from '@lib/whatsapp/media_sender.js'
+import { stickerDe, cambiarMeta, metaDe, leerMeta } from '@lib/media/sticker.js'
+import { tx } from '@lib/util/i18n.js'
 import { logger } from '@core/logger.js'
 
 // #sticker: una imagen o un video, enviados o citados, a sticker.

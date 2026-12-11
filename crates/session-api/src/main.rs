@@ -1,24 +1,41 @@
 // Los módulos viven en la lib (src/lib.rs) para que benches y tests puedan
 // importarlos; el binario los reutiliza desde ahí.
-use winsibot_session_api::{
-    ai_chat, analytics, animation, antiban, auth, bad_mac, config, conversations, db, imagefx,
-    imagesearch, lock_manager, metrics, nlp, personality, platform, rate_limiter, render, routes,
-    session_id, snapshot, sticker, subbots, tasks, user_memory, vault, vision, watchdog,
-};
+use winsibot_session_api::ai::ai_chat;
+use winsibot_session_api::ai::conversations;
+use winsibot_session_api::ai::nlp;
+use winsibot_session_api::ai::personality;
+use winsibot_session_api::ai::user_memory;
+use winsibot_session_api::analytics;
+use winsibot_session_api::config;
+use winsibot_session_api::guard::antiban;
+use winsibot_session_api::guard::rate_limiter;
+use winsibot_session_api::http::auth;
+use winsibot_session_api::media::animation;
+use winsibot_session_api::media::imagefx;
+use winsibot_session_api::media::imagesearch;
+use winsibot_session_api::media::render;
+use winsibot_session_api::media::sticker;
+use winsibot_session_api::media::vision;
+use winsibot_session_api::metrics;
+use winsibot_session_api::routes;
+use winsibot_session_api::session::bad_mac;
+use winsibot_session_api::session::db;
+use winsibot_session_api::session::lock_manager;
+use winsibot_session_api::session::session_id;
+use winsibot_session_api::session::snapshot;
+use winsibot_session_api::session::subbots;
+use winsibot_session_api::session::vault;
+use winsibot_session_api::tasks;
+use winsibot_session_api::util::platform;
+use winsibot_session_api::watchdog;
 
-use axum::{
-    extract::{Request, State},
-    middleware,
-    middleware::Next,
-    response::Response,
-    routing::{get, post, put},
-    Router,
-};
 use routes::AppState;
 use std::path::Path;
 use std::time::Duration;
-use tower_http::timeout::TimeoutLayer;
-use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
+use winsibot_session_api::http::server::{
+    routing::{get, post, put},
+    Router,
+};
 
 // Techo global por request — antes no había NINGÚN timeout del lado del
 // servidor; un handler colgado (esperando un lock indefinidamente, una
@@ -29,50 +46,22 @@ use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 // solo cortar lo que está genuinamente colgado.
 const REQUEST_TIMEOUT_SECS: u64 = 30;
 
-// ── Middleware: contar respuestas no-2xx en métricas ──────────────────────────
-async fn count_errors(State(state): State<AppState>, req: Request, next: Next) -> Response {
-    let res = next.run(req).await;
-    if !res.status().is_success() {
-        state.metrics.inc_error();
-    }
-    res
-}
-
 // ── Apagado ordenado: Ctrl+C/SIGTERM → snapshot final de todas las sesiones ──
-async fn shutdown_signal(state: AppState) {
-    let ctrl_c = async {
-        tokio::signal::ctrl_c()
-            .await
-            .expect("falló instalar handler de Ctrl+C");
-    };
-
-    #[cfg(unix)]
-    let terminate = async {
-        use tokio::signal::unix::{signal, SignalKind};
-        signal(SignalKind::terminate())
-            .expect("falló instalar handler de SIGTERM")
-            .recv()
-            .await;
-    };
-
-    #[cfg(not(unix))]
-    let terminate = std::future::pending::<()>();
-
-    tokio::select! {
-        _ = ctrl_c => {},
-        _ = terminate => {},
-    }
-
-    tracing::warn!("señal de apagado recibida — tomando snapshot final de todas las sesiones");
+fn al_cerrar(state: &AppState) {
+    winsibot_session_api::warn!(
+        "señal de apagado recibida — tomando snapshot final de todas las sesiones"
+    );
     // Lo que la escritura diferida tenga en cola (mensajes observados y
     // perfiles de memoria, ver conversations.rs) se escribe antes de salir.
     {
         let db = state.conv_db.clone();
-        let _ = tokio::task::spawn_blocking(move || db.vaciar_pendientes()).await;
+        let _ = winsibot_session_api::util::background::protegido(move || db.vaciar_pendientes());
     }
 
     let sessions_dir = state.sessions_dir.clone();
-    let (ok, total) = tokio::task::spawn_blocking(move || {
+    // Y lo que haya quedado para después de contestar.
+    winsibot_session_api::util::background::terminar_aparte(Duration::from_secs(3));
+    let (ok, total) = winsibot_session_api::util::background::protegido(move || {
         let sessions = session_id::list_sessions(&sessions_dir);
         let total = sessions.len();
         let mut ok = 0u32;
@@ -86,49 +75,25 @@ async fn shutdown_signal(state: AppState) {
         }
         (ok, total)
     })
-    .await
     .unwrap_or((0, 0));
 
-    tracing::warn!(ok, total, "snapshot final completado — cerrando proceso");
-}
-
-/// Cuántos hilos de Tokio: `TOKIO_WORKER_THREADS` si está, y si no
-/// `min(4, núcleos)`.
-///
-/// Era uno por núcleo lógico —12 en la máquina de desarrollo, 8 en un teléfono
-/// común— para un servidor cuyas peticiones tardan menos de un milisegundo.
-/// Medido con `npm run bench:hops`, la misma carga: la latencia es la misma con
-/// 12, 4 o 2 hilos, pero con 12 la API gastó 0,81 s de CPU y con 4, 0,42 s.
-/// Lo que sobra son hilos despertándose y robándose tareas entre sí, y en un
-/// teléfono eso es batería.
-fn hilos_tokio() -> usize {
-    if let Some(n) = std::env::var("TOKIO_WORKER_THREADS")
-        .ok()
-        .and_then(|v| v.parse().ok())
-    {
-        return n;
-    }
-    std::thread::available_parallelism().map_or(2, |n| n.get().min(4))
+    winsibot_session_api::warn!(ok, total, "snapshot final completado — cerrando proceso");
 }
 
 /// El límite de las rutas que reciben una imagen en base64 dentro de un JSON.
-/// El de axum por defecto es 2 MB: hasta la 9.4.0, una foto de más de ~1,5 MB
+/// El común es de 2 MB: hasta la 9.4.0, una foto de más de ~1,5 MB
 /// fallaba en #upscale, #removebg, #toanime y LEGO antes de llegar al
 /// handler. Es lo que acepta /image/sticker crudo, más el tercio del base64.
-fn imagen_b64() -> axum::extract::DefaultBodyLimit {
-    axum::extract::DefaultBodyLimit::max(sticker::MAX_ENTRADA / 3 * 4 + 4096)
+fn imagen_b64() -> winsibot_session_api::http::server::extract::DefaultBodyLimit {
+    winsibot_session_api::http::server::extract::DefaultBodyLimit::max(
+        sticker::MAX_ENTRADA / 3 * 4 + 4096,
+    )
 }
 
 fn main() {
-    tokio::runtime::Builder::new_multi_thread()
-        .worker_threads(hilos_tokio())
-        .enable_all()
-        .build()
-        .expect("no se pudo crear el runtime de Tokio")
-        .block_on(principal());
-}
+    // Antes de crear ningún hilo (ver background.rs).
+    winsibot_session_api::util::background::preparar_cierre();
 
-async fn principal() {
     // Log a archivo con rotación real — antes stdout se redirigía a mano a un
     // único archivo (rust_startup.log) que crecía sin límite (1.7MB y
     // subiendo tras unas horas). Ahora: un archivo nuevo por minuto, y solo
@@ -145,38 +110,20 @@ async fn principal() {
     // 14 días de historia, un archivo por día (fácil de encontrar: "el log del
     // martes"). Si algún día se dispara por un bucle de errores, solo crece ese
     // archivo y max_log_files sigue acotando el total.
-    let file_appender = tracing_appender::rolling::Builder::new()
-        .rotation(tracing_appender::rolling::Rotation::DAILY)
-        .filename_prefix("winsibot")
-        .filename_suffix("log")
-        .max_log_files(14)
-        .build("./logs")
-        .expect("no se pudo inicializar el log rotativo");
-    let (non_blocking_file, _log_guard) = tracing_appender::non_blocking(file_appender);
-
-    tracing_subscriber::registry()
-        .with(
-            tracing_subscriber::EnvFilter::try_from_default_env()
-                .unwrap_or_else(|_| "winsibot_session_api=info,tower_http=info".into()),
-        )
-        .with(tracing_subscriber::fmt::layer())
-        .with(
-            tracing_subscriber::fmt::layer()
-                .with_writer(non_blocking_file)
-                .with_ansi(false),
-        )
-        .init();
+    // Los registros propios (log.rs): consola y logs/winsibot.AAAA-MM-DD.log,
+    // escrito por un hilo aparte.
+    winsibot_session_api::util::log::iniciar("./logs", "winsibot", 14);
 
     let cfg = config::Config::load();
     let platform = platform::detect();
 
-    tracing::info!(
+    winsibot_session_api::info!(
         port         = cfg.port,
         sessions_dir = %cfg.sessions_dir,
         db_path      = %cfg.db_path,
         "winsibot-session-api v{} iniciando", env!("CARGO_PKG_VERSION")
     );
-    tracing::info!(
+    winsibot_session_api::info!(
         os = platform.os,
         arch = platform.arch,
         family = platform.family,
@@ -188,7 +135,7 @@ async fn principal() {
     // Las fuentes de las tarjetas (render.rs), en segundo plano: con el disco
     // frío, leer las ~360 de Windows tardó 3,6 s una vez (y 23 ms con el
     // disco caliente). Así no le toca esperar al primero que pide un #perfil.
-    tokio::task::spawn_blocking(render::cuantas_fuentes);
+    std::thread::spawn(render::cuantas_fuentes);
 
     // Crear directorio para la DB si no existe
     if let Some(parent) = Path::new(&cfg.db_path).parent() {
@@ -207,10 +154,13 @@ async fn principal() {
         Ok(()) => {
             let n = vault::sellar_respaldos_viejos(Path::new(&cfg.sessions_dir));
             if n > 0 {
-                tracing::info!(archivos = n, "bóveda: respaldos de la sesión sellados");
+                winsibot_session_api::info!(
+                    archivos = n,
+                    "bóveda: respaldos de la sesión sellados"
+                );
             }
         }
-        Err(e) => tracing::error!("bóveda: {e}"),
+        Err(e) => winsibot_session_api::error!("bóveda: {e}"),
     }
 
     let database = db::open(&cfg.db_path).expect("no se pudo abrir SQLite");
@@ -284,16 +234,19 @@ async fn principal() {
         .route("/nlp/fast", post(nlp::nlp_fast))
         // Clasificar, observar y la memoria del remitente en UN viaje: lo que el
         // bot pide por cada mensaje de grupo (ver ingest.rs).
-        .route("/msg/ingest", post(winsibot_session_api::ingest::ingest))
+        .route(
+            "/msg/ingest",
+            post(winsibot_session_api::ai::ingest::ingest),
+        )
         // Lo mismo en lote: los mensajes que llegan en el mismo turno del bot.
         .route(
             "/msg/ingest/batch",
-            post(winsibot_session_api::ingest::ingest_lote),
+            post(winsibot_session_api::ai::ingest::ingest_lote),
         )
         // #simular: miles de peleas contra la CPU de #arena, en todos los núcleos (ver arena.rs).
         .route(
             "/arena/simular",
-            post(winsibot_session_api::arena::simular_handler),
+            post(winsibot_session_api::games::arena::simular_handler),
         )
         // ─── AI conversations (SQLite) ────────────────────────────────────────
         .route("/ai/learn", post(conversations::ai_learn))
@@ -359,16 +312,16 @@ async fn principal() {
         // ─── Economía: mover un saldo a otro, en Ada/SPARK (ver ledger.rs) ─────
         .route(
             "/economy/move",
-            post(winsibot_session_api::ledger::move_handler),
+            post(winsibot_session_api::games::ledger::move_handler),
         )
         .route(
             "/economy/apply",
-            post(winsibot_session_api::ledger::apply_handler),
+            post(winsibot_session_api::games::ledger::apply_handler),
         )
         // ─── Antirrobo de grupos: la decisión, en Ada/SPARK (ver group_guard.rs)
         .route(
             "/group/guard/decide",
-            post(winsibot_session_api::group_guard::decide),
+            post(winsibot_session_api::guard::group_guard::decide),
         )
         // ─── Ritmo de salida por cuenta (ver antiban.rs) ──────────────────────
         .route("/antiban/permit", post(antiban::permit))
@@ -397,7 +350,7 @@ async fn principal() {
         .route("/stats/bump", post(routes::stats_bump))
         .route("/stats/counters", get(routes::stats_counters))
         .route("/stats/top-commands", get(routes::stats_top_commands))
-        // ─── Sub-bots (100 cap, DashMap, quota, cooldown) ─────────────────────
+        // ─── Sub-bots (100 cap, ShardMap, quota, cooldown) ─────────────────────
         .route("/subbots/register", post(subbots::register))
         .route("/subbots/stats", get(subbots::stats))
         .route("/subbots/can-create", get(subbots::can_create))
@@ -415,37 +368,35 @@ async fn principal() {
         .route("/subbots/:id/heartbeat", post(subbots::heartbeat))
         .route("/subbots/:id/messages", post(subbots::inc_messages))
         .route("/subbots/:id/errors", post(subbots::inc_errors))
-        .layer(middleware::from_fn_with_state(
-            cfg.api_key.clone(),
-            auth::require_api_key,
-        ));
+        .proteger(auth::require_api_key(cfg.api_key.clone()));
 
     let shutdown_state = state.clone();
 
+    let metricas = state.clone();
     let app = Router::new()
         .merge(public)
         .merge(protected)
-        .layer(middleware::from_fn_with_state(state.clone(), count_errors))
         .with_state(state)
-        // Sin compresión ni TraceLayer (9.3). La de gzip nunca comprimía nada:
-        // el API solo escucha en 127.0.0.1 y el bot no manda Accept-Encoding.
-        // TraceLayer armaba un span por pedido para logs de nivel DEBUG que no
-        // se muestran: medido con /msg/ingest —el viaje de cada mensaje de
-        // grupo— contra una API aislada, 7 pares intercalados, la CPU de Rust
-        // por mensaje bajó de ~119 a ~102 µs. Los errores se siguen contando y
-        // registrando en count_errors. Entre los dos, 113 KB menos de binario.
-        .layer(TimeoutLayer::new(Duration::from_secs(REQUEST_TIMEOUT_SECS)));
+        // El techo de cada pedido: pasado, contesta 408 y suelta el handler.
+        // Hasta la 9.5 lo ponía tower-http, y después un middleware de axum.
+        .tope(Duration::from_secs(REQUEST_TIMEOUT_SECS))
+        // Las respuestas que no son 2xx se cuentan en las métricas.
+        .al_responder(move |estado| {
+            if !estado.is_success() {
+                metricas.metrics.inc_error();
+            }
+        });
 
     // Solo loopback — el API lo consume Node.js en la misma máquina. Enlazar a
     // 0.0.0.0 ata el bind a TODAS las interfaces, incluida la virtual de WSL2
     // (vEthernet), que puede chocar con reservas de puerto internas de WSL/Hyper-V
     // y producir AddrInUse aunque ningún proceso visible tenga el puerto.
     let addr = format!("127.0.0.1:{}", cfg.port);
-    tracing::info!("escuchando en http://{}", addr);
+    winsibot_session_api::info!("escuchando en http://{}", addr);
 
-    let listener = tokio::net::TcpListener::bind(&addr).await.unwrap();
-    axum::serve(listener, app)
-        .with_graceful_shutdown(shutdown_signal(shutdown_state))
-        .await
-        .unwrap();
+    let escucha = std::net::TcpListener::bind(&addr).unwrap();
+    std::thread::spawn(move || winsibot_session_api::http::server::serve(escucha, app));
+
+    winsibot_session_api::util::background::esperar_cierre();
+    al_cerrar(&shutdown_state);
 }

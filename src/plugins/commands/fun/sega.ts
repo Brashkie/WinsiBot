@@ -1,6 +1,6 @@
 import type { Command } from '../../../types/index.js'
 
-import { sleep } from '@lib/utils.js'
+import { sleep } from '@lib/util/utils.js'
 
 const command: Command = {
   name: 'sega',
