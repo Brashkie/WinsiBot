@@ -69,7 +69,7 @@
 
 ### What's new in v9.6.0
 
-**Fewer third parties: 33 packages fewer.** axios, htmlparser2, css-select, hono, `@hono/node-server`, cbor-x and ffmpeg-static left the bot, along with everything each one pulled in. What they did is now done by our own files, with no dependencies: the web client (`src/lib/util/web.ts`), the HTML reader (`src/lib/util/html.ts`), the panel router (`src/dashboard/http.ts`) and the session's CBOR (`src/lib/data/cbor.ts`), which reads existing sessions as they are. ffmpeg is now fetched into `bin/` by `npm install` itself, the same binary ffmpeg-static shipped but **verified with SHA-256**, which ffmpeg-static did not do.
+**Fewer third parties: 33 packages fewer.** axios, htmlparser2, css-select, hono, `@hono/node-server`, cbor-x and ffmpeg-static left the bot, along with everything each one pulled in. What they did is now done by our own files, with no dependencies: the web client (`src/lib/util/web.ts`), the HTML reader (`src/lib/util/html.ts`), the panel router (`src/dashboard/http.ts`) and the session's CBOR (`src/lib/storage/cbor.ts`), which reads existing sessions as they are. ffmpeg is now fetched into `bin/` by `npm install` itself, the same binary ffmpeg-static shipped but **verified with SHA-256**, which ffmpeg-static did not do.
 
 | Measured | Before | Now |
 |------|------|------|
@@ -200,7 +200,7 @@ A small fix: with no session yet —before the first QR or after `npm run manage
 | Heavy compute | C + Zig (`native` feature) | Anime4K kernels with SIMD and an in-house JPEG codec: Zig for what vectorizes, C for what decides bit by bit |
 | Crypto | `@brashkie/signalis-core` | Curve25519 / Ed25519 / HKDF / AES-GCM (Rust NAPI) |
 | Persistence — users and groups | `strenor` (Rust NAPI) | `data/users.aof` and `data/groups.aof`, delta logs: only the user or group that changed gets written |
-| Persistence — rest | `strenor` logs under `data/` (`core/persistence.ts`, `lib/data/jsonFile.ts`) | Inventories and clans in `rpg.aof`, module state in `state.aof` — only what changed gets written |
+| Persistence — rest | `strenor` logs under `data/` (`core/persistence.ts`, `lib/storage/jsonFile.ts`) | Inventories and clans in `rpg.aof`, module state in `state.aof` — only what changed gets written |
 | Embedded KV | `strenor` (Rust NAPI) | Web panel sessions, with real TTL |
 | Web Panel | React + Vite + Tailwind + TanStack | Real-time dashboard — admin and self-service for sub-bots/groups |
 
@@ -358,7 +358,7 @@ A small fix: with no session yet —before the first QR or after `npm run manage
 >
 > **Two things to expect on weaker devices (Termux/Android, single-board ARM):**
 >
-> - No Node dependency has to build from source on Android. Up to 9.3.5 **`sharp`** (libvips) did; since 9.4.0 it is gone —stickers, animated ones too, the cards (#qc, #texto, #perfil, the map), #toimg and the QR are made by the Session API, with libwebp and our own SVG renderer— and `.npmrc` (`legacy-peer-deps=true`) keeps npm from installing it because Baileys asks for it. Since 9.6 `cbor-x`, which tried to build its native part, is gone too: the session's CBOR is our own (`src/lib/data/cbor.ts`).
+> - No Node dependency has to build from source on Android. Up to 9.3.5 **`sharp`** (libvips) did; since 9.4.0 it is gone —stickers, animated ones too, the cards (#qc, #texto, #perfil, the map), #toimg and the QR are made by the Session API, with libwebp and our own SVG renderer— and `.npmrc` (`legacy-peer-deps=true`) keeps npm from installing it because Baileys asks for it. Since 9.6 `cbor-x`, which tried to build its native part, is gone too: the session's CBOR is our own (`src/lib/storage/cbor.ts`).
 > - **Python left the project in 8.15.0.** It hadn't been on any message path since 8.12.0; now the two console tools are gone too, moved to Node. The only external thing that may pull in Python is **yt-dlp**, for the download commands: its releases ship a standalone executable for Windows, Linux and macOS that doesn't need it, and on Termux `pkg install yt-dlp` installs it.
 > - The first Rust build (`npm run rust:build`) takes a few minutes (~3 min on a desktop; considerably longer on a phone) because it compiles the whole dependency tree with LTO. That's expected — don't close the terminal, just let it run (and keep the device from sleeping).
 
@@ -906,7 +906,7 @@ WinsiBot/
 │   │   ├── games/                    # RPG, economy, arena, dungeon, raid, poker, trivia…
 │   │   ├── ai/                       # Cosxamix, the cloud AI, translation, text to speech
 │   │   ├── api/                      # The client of the Rust Session API
-│   │   ├── data/                     # Storage: strenor, CBOR, MessagePack, caches
+│   │   ├── storage/                  # Storage: strenor, CBOR, MessagePack, caches
 │   │   └── util/                     # The web client, languages, dates, platform, console
 │   ├── plugins/
 │   │   ├── commands/                 # 200+ commands organized by category

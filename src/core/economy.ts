@@ -4,7 +4,7 @@
 import { type CooldownKey, getUserData, patchUserData, setCooldown } from '@core/events/index.js'
 import { logger } from '@core/logger.js'
 import { rustHttp } from '@lib/api/rustHttp.js'
-import { enData, guardarJson, leerJson } from '@lib/data/jsonFile.js'
+import { enData, guardarJson, leerJson } from '@lib/storage/jsonFile.js'
 import { type Cambio, type Campo, type Deps, type Pedido, type Resultado, type ResultadoAplicar, aplicar, mover } from '@lib/games/ledger.js'
 
 const deps: Deps = {

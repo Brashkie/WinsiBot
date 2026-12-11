@@ -32,7 +32,7 @@
 
 import { readdir, readFile, writeFile, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
-import { encode as cborEncode, decode as cborDecode } from '../data/cbor.js'
+import { encode as cborEncode, decode as cborDecode } from '../storage/cbor.js'
 import { basename } from 'node:path'
 import { abrirArchivo, claveAuth, ErrorSello, estaSellado, guardarArchivo } from './authSeal.js'
 import { logger } from '@core/logger.js'

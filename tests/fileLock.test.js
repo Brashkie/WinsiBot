@@ -1,8 +1,8 @@
-// El candado por archivo de la sesión (ver src/lib/data/fileLock.ts): de a uno, en
+// El candado por archivo de la sesión (ver src/lib/storage/fileLock.ts): de a uno, en
 // orden de llegada, un error no traba la cola, y no queda nada guardado
 // cuando nadie espera.
 import { describe, expect, it } from 'vitest'
-import { candadosActivos, conCandado } from '../src/lib/data/fileLock.ts'
+import { candadosActivos, conCandado } from '../src/lib/storage/fileLock.ts'
 
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms))
 

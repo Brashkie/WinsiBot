@@ -17,7 +17,7 @@
 // lo que usan los ejemplos de Baileys. Pasada la hora se sube de nuevo, una vez.
 
 import type { CacheStore } from '@whiskeysockets/baileys'
-import { Cache } from '../data/cacheManager.js'
+import { Cache } from '../storage/cacheManager.js'
 
 const UNA_HORA = 60 * 60_000
 

@@ -1,7 +1,7 @@
 import type { WASocket } from '@whiskeysockets/baileys'
 import { logger } from '@core/logger.js'
 import { sendCritical } from '@lib/whatsapp/media_sender.js'
-import { enData, leerJson, guardarJson } from '@lib/data/jsonFile.js'
+import { enData, leerJson, guardarJson } from '@lib/storage/jsonFile.js'
 import { Despertador } from '@lib/util/wakeTimer.js'
 
 // Recordatorios: data/reminders.json, y UN solo temporizador armado para el

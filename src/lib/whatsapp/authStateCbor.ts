@@ -38,12 +38,12 @@
 // una vez al arrancar. Sin la clave —la Session API no contestó— el bot sigue
 // en claro si auth/ estaba en claro, y NO arranca la sesión si estaba sellada:
 // leerla sin la clave daría "ilegible" y terminaría en un QR nuevo.
-import { conCandado } from '../data/fileLock.js'
+import { conCandado } from '../storage/fileLock.js'
 import { chmod, copyFile, mkdir, open, readFile, readdir, rename, stat, unlink, writeFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { abrirArchivo, claveAuth, estaSellado, guardarArchivo } from './authSeal.js'
-import { encode as cborEncode, decode as cborDecode } from '../data/cbor.js'
+import { encode as cborEncode, decode as cborDecode } from '../storage/cbor.js'
 import { proto, initAuthCreds, BufferJSON } from '@whiskeysockets/baileys'
 import type { AuthenticationState, AuthenticationCreds } from '@whiskeysockets/baileys'
 

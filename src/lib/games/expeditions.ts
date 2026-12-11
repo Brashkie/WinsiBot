@@ -1,7 +1,7 @@
 import { getUserData, patchUserData, checkLevelUp } from '@core/events.js'
 import { bonoArma } from '@lib/games/forge.js'
 import { companeroDe } from '@lib/games/companion.js'
-import { enData, leerJson, guardarJson, esObjeto } from '@lib/data/jsonFile.js'
+import { enData, leerJson, guardarJson, esObjeto } from '@lib/storage/jsonFile.js'
 import {
   NIVELES, VIDA_MAX, generar, entrar, poderDe, cobrar, diaDe, OBJETO,
   type Mazmorra, type Sala,

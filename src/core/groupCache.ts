@@ -5,7 +5,7 @@
 // pagar un fetch extra.
 
 import type { WASocket, GroupMetadata } from '@whiskeysockets/baileys'
-import { createCache, registerCache } from '@lib/data/cacheManager.js'
+import { createCache, registerCache } from '@lib/storage/cacheManager.js'
 import { conocer } from '@lib/whatsapp/phoneGuard.js'
 
 const GROUP_META_TTL = 5 * 60 * 1000

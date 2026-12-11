@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const estado = vi.hoisted(() => ({ local: null, openai: 0, clave: '', pedidosLocales: [] }))
 vi.mock('@config', () => ({ config: { get openaiKey() { return estado.clave }, botName: 'Winsi' } }))
-vi.mock('@lib/data/cacheManager.js', () => ({
+vi.mock('@lib/storage/cacheManager.js', () => ({
   createCache: () => new Map(),
   registerCache: (_n, c) => c,
 }))

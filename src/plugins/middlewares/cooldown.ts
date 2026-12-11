@@ -1,7 +1,7 @@
 import type { BotContext } from '../../types/index.js'
 import { safeSend } from '@lib/whatsapp/media_sender.js'
 import { commandRegistry } from '@plugins/commands/index.js'
-import { createCache, registerCache } from '@lib/data/cacheManager.js'
+import { createCache, registerCache } from '@lib/storage/cacheManager.js'
 import { t } from '@lib/util/i18n.js'
 
 // periodicClear:false — la limpieza global cada 20min de cacheManager

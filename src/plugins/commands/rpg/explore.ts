@@ -2,7 +2,7 @@ import type { Command } from '../../../types/index.js'
 import { getUserData, checkLevelUp, fmtCooldown } from '@core/events.js'
 import { acreditar } from '@core/economy.js'
 import { safeSend, sendCritical } from '@lib/whatsapp/media_sender.js'
-import { enData, leerJson, guardarJson, esObjeto } from '@lib/data/jsonFile.js'
+import { enData, leerJson, guardarJson, esObjeto } from '@lib/storage/jsonFile.js'
 import { saludDe, herir, curar, MIN_PELEAR, MAX } from '@lib/games/health.js'
 import { tx } from '@lib/util/i18n.js'
 import {

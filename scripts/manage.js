@@ -4,7 +4,7 @@
 // Hasta la 8.14.0 esto era python/terminal/manage.py, con `rich` y `cbor2`, y
 // pedía Python instalado o un ejecutable de 16 MB compilado con Nuitka para
 // hacer lo que acá hacen Node —que el bot ya necesita—, el CBOR propio del
-// bot (dist/lib/data/cbor.js) para leer creds y `ansimax` para los colores.
+// bot (dist/lib/storage/cbor.js) para leer creds y `ansimax` para los colores.
 //
 // Mismos ocho comandos y MISMO formato de backups —data/session_backups/
 // session_<fecha>/ con su checksums.json—, así que los backups que dejó la
@@ -28,7 +28,7 @@ import { color } from 'ansimax'
 // El mismo lector de CBOR que usa el bot, compilado. Sin él no se sigue: un
 // creds que no se puede leer se tomaría por roto, y `repair` lo pisaría con
 // un backup.
-const CBOR_JS = join(process.cwd(), 'dist', 'lib', 'data', 'cbor.js')
+const CBOR_JS = join(process.cwd(), 'dist', 'lib', 'storage', 'cbor.js')
 if (!existsSync(CBOR_JS)) {
   console.error('Falta dist/: corré `npm run build` antes de `npm run manage`.')
   process.exit(1)

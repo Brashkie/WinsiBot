@@ -9,7 +9,7 @@ import { bonoArma } from '@lib/games/forge.js'
 import { companeroDe, bonoCuidado } from '@lib/games/companion.js'
 import { herir, saludDe } from '@lib/games/health.js'
 import { findDragon } from '@lib/games/dragoncity.js'
-import { enData, leerJson, guardarJson, esObjeto } from '@lib/data/jsonFile.js'
+import { enData, leerJson, guardarJson, esObjeto } from '@lib/storage/jsonFile.js'
 import { Despertador } from '@lib/util/wakeTimer.js'
 import { acreditar } from '@core/economy.js'
 

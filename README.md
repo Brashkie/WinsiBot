@@ -69,7 +69,7 @@
 
 ### Novedades en v9.6.0
 
-**Menos de terceros: 33 paquetes menos.** axios, htmlparser2, css-select, hono, `@hono/node-server`, cbor-x y ffmpeg-static salieron del bot, con lo que cada uno arrastraba. Lo que hacían lo hacen ahora archivos propios, sin dependencias: el cliente web (`src/lib/util/web.ts`), el lector de HTML (`src/lib/util/html.ts`), el enrutador del panel (`src/dashboard/http.ts`) y el CBOR de la sesión (`src/lib/data/cbor.ts`), que lee las sesiones que ya existen tal cual. ffmpeg lo baja ahora el propio `npm install` a `bin/`, el mismo binario que traía ffmpeg-static pero **verificado con SHA-256**, cosa que ffmpeg-static no hacía.
+**Menos de terceros: 33 paquetes menos.** axios, htmlparser2, css-select, hono, `@hono/node-server`, cbor-x y ffmpeg-static salieron del bot, con lo que cada uno arrastraba. Lo que hacían lo hacen ahora archivos propios, sin dependencias: el cliente web (`src/lib/util/web.ts`), el lector de HTML (`src/lib/util/html.ts`), el enrutador del panel (`src/dashboard/http.ts`) y el CBOR de la sesión (`src/lib/storage/cbor.ts`), que lee las sesiones que ya existen tal cual. ffmpeg lo baja ahora el propio `npm install` a `bin/`, el mismo binario que traía ffmpeg-static pero **verificado con SHA-256**, cosa que ffmpeg-static no hacía.
 
 | Medido | Antes | Ahora |
 |------|------|------|
@@ -200,7 +200,7 @@ Un arreglo chico: sin sesión todavía —antes del primer QR o después de `npm
 | Cálculo pesado | C + Zig (feature `native`) | Kernels de Anime4K con SIMD y códec JPEG propio: Zig para lo vectorizable, C para lo que decide bit a bit |
 | Criptografía | `@brashkie/signalis-core` | Curve25519 / Ed25519 / HKDF / AES-GCM (Rust NAPI) |
 | Persistencia — usuarios y grupos | `strenor` (Rust NAPI) | `data/users.aof` y `data/groups.aof`, logs de deltas: solo se escribe el usuario o el grupo que cambió |
-| Persistencia — resto | Logs de `strenor` en `data/` (`core/persistence.ts`, `lib/data/jsonFile.ts`) | Inventarios y clanes en `rpg.aof`, estado de los módulos en `state.aof` — solo se escribe lo que cambió |
+| Persistencia — resto | Logs de `strenor` en `data/` (`core/persistence.ts`, `lib/storage/jsonFile.ts`) | Inventarios y clanes en `rpg.aof`, estado de los módulos en `state.aof` — solo se escribe lo que cambió |
 | KV embebido | `strenor` (Rust NAPI) | Sesiones del panel web, con TTL real |
 | Panel web | React + Vite + Tailwind + TanStack | Dashboard en tiempo real — admin y self-service de sub-bots/grupos |
 
@@ -358,7 +358,7 @@ Un arreglo chico: sin sesión todavía —antes del primer QR o después de `npm
 >
 > **Dos cosas a tener en cuenta en dispositivos débiles (Termux/Android, ARM de placa única):**
 >
-> - Ninguna dependencia de Node tiene que compilar desde código fuente en Android. Hasta la 9.3.5 lo hacía **`sharp`** (libvips); desde la 9.4.0 no está —los stickers, también animados, las tarjetas (#qc, #texto, #perfil, el mapa), #toimg y el QR los hace la Session API, con libwebp y un dibujante de SVG propio— y `.npmrc` (`legacy-peer-deps=true`) evita que npm lo instale porque Baileys lo pide. Desde la 9.6 tampoco está `cbor-x`, que intentaba compilar su parte nativa: el CBOR de la sesión es propio (`src/lib/data/cbor.ts`).
+> - Ninguna dependencia de Node tiene que compilar desde código fuente en Android. Hasta la 9.3.5 lo hacía **`sharp`** (libvips); desde la 9.4.0 no está —los stickers, también animados, las tarjetas (#qc, #texto, #perfil, el mapa), #toimg y el QR los hace la Session API, con libwebp y un dibujante de SVG propio— y `.npmrc` (`legacy-peer-deps=true`) evita que npm lo instale porque Baileys lo pide. Desde la 9.6 tampoco está `cbor-x`, que intentaba compilar su parte nativa: el CBOR de la sesión es propio (`src/lib/storage/cbor.ts`).
 > - **Python salió del proyecto en la 8.15.0.** Ya no estaba en el camino de ningún mensaje desde la 8.12.0; ahora tampoco quedan las dos herramientas de consola, que pasaron a Node. Lo único externo que puede tirar de Python es **yt-dlp**, para los comandos de descarga: sus releases traen un ejecutable autónomo para Windows, Linux y macOS que no lo necesita, y en Termux `pkg install yt-dlp` lo instala.
 > - La primera compilación de Rust (`npm run rust:build`) tarda unos minutos (~3 min en un PC de escritorio; bastante más en un teléfono) porque compila todo el árbol de dependencias con LTO. Es normal — no cierres la terminal, solo dale tiempo (y evitá que el dispositivo se duerma).
 
@@ -907,7 +907,7 @@ WinsiBot/
 │   │   ├── games/                    # RPG, economía, arena, mazmorra, raid, poker, trivia…
 │   │   ├── ai/                       # Cosxamix, la IA en la nube, traducir, texto a voz
 │   │   ├── api/                      # El cliente de la Session API de Rust
-│   │   ├── data/                     # Guardar: strenor, CBOR, MessagePack, cachés
+│   │   ├── storage/                  # Guardar: strenor, CBOR, MessagePack, cachés
 │   │   └── util/                     # El cliente web, idiomas, fechas, plataforma, consola
 │   ├── plugins/
 │   │   ├── commands/                 # 200+ comandos organizados por categoría

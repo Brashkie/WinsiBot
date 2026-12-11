@@ -1,6 +1,6 @@
 import { logger } from '@core/logger.js'
 import { cambiarSaldos } from '@core/economy.js'
-import { enData, leerJson, guardarJson } from '@lib/data/jsonFile.js'
+import { enData, leerJson, guardarJson } from '@lib/storage/jsonFile.js'
 
 // Las apuestas de una mesa que vive en memoria (#bj, #poker, #arena).
 //

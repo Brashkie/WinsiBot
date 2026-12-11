@@ -1,9 +1,9 @@
 // El lector de MessagePack de los catálogos de #rw y de los dragones (ver
-// src/lib/data/msgpack.ts). Antes de sacar @msgpack/msgpack se comparó contra ella
+// src/lib/storage/msgpack.ts). Antes de sacar @msgpack/msgpack se comparó contra ella
 // con los cuatro catálogos de verdad de module-data: el mismo resultado, y
 // 18,5 ms contra 23,6 en total. Acá, cada tipo armado a mano.
 import { describe, expect, it } from 'vitest'
-import { decodificar } from '../src/lib/data/msgpack.ts'
+import { decodificar } from '../src/lib/storage/msgpack.ts'
 
 const mp = (...b) => new Uint8Array(b.flat())
 const utf8 = (s) => [...new TextEncoder().encode(s)]

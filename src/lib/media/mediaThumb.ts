@@ -21,7 +21,7 @@
 
 import { readFile, stat } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
-import { Cache } from '../data/cacheManager.js'
+import { Cache } from '../storage/cacheManager.js'
 import { convertirImagen } from './imageApi.js'
 import { dimensiones } from './mime.js'
 

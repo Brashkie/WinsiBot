@@ -56,7 +56,13 @@ runs:
         fi
 
         if [ "$ext" = "zip" ]; then
-          unzip -q "zig.${ext}"
+          # El runner de Windows ya no trae `unzip`, y el `tar` de Git Bash no
+          # abre zip; el de Windows (bsdtar), si, y esta siempre.
+          if command -v unzip >/dev/null 2>&1; then
+            unzip -q "zig.${ext}"
+          else
+            "$(cygpath -u "$SYSTEMROOT")/System32/tar.exe" -xf "zig.${ext}"
+          fi
         else
           tar -xf "zig.${ext}"
         fi

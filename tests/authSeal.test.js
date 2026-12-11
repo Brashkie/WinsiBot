@@ -10,7 +10,7 @@ import { randomBytes } from 'node:crypto'
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { encode as cborEncode, decode as cborDecode } from '../src/lib/data/cbor.ts'
+import { encode as cborEncode, decode as cborDecode } from '../src/lib/storage/cbor.ts'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@core/logger.js', () => ({ logger: { info: () => {}, warn: () => {}, error: () => {}, debug: () => {} } }))

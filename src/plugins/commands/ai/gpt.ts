@@ -1,7 +1,7 @@
 import type { Command } from '../../../types/index.js'
 import { chat, type Mensaje } from '@lib/ai/openai.js'
 import { config } from '@config'
-import { createCache, registerCache } from '@lib/data/cacheManager.js'
+import { createCache, registerCache } from '@lib/storage/cacheManager.js'
 import { chatLocal } from '@lib/ai/localChat.js'
 
 // Primero la IA de esta máquina (el Qwen de Cosxamix, ver localChat.ts), sin

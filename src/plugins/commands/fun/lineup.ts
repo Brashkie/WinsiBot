@@ -1,6 +1,6 @@
 import type { Command } from '../../../types/index.js'
 import { safeSend } from '@lib/whatsapp/media_sender.js'
-import { enData, leerJson, guardarJson, esObjeto } from '@lib/data/jsonFile.js'
+import { enData, leerJson, guardarJson, esObjeto } from '@lib/storage/jsonFile.js'
 import { randomChoice } from '@lib/util/utils.js'
 import {
   type Equipo, type Lista, FORMATOS, MAPAS,

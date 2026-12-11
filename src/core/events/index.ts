@@ -1,4 +1,4 @@
-import { MapConTocados } from '@lib/data/touchedMap.js'
+import { MapConTocados } from '@lib/storage/touchedMap.js'
 import { t, type Idioma } from '@lib/util/i18n.js'
 // ─────────────────────────────────────────────────────────────────────────────
 // TIPOS

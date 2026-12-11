@@ -9,7 +9,7 @@
 // expiración por setTimeout) — mismo tipo de problema, misma solución.
 
 import { randomBytes, randomInt } from 'node:crypto'
-import { kv } from '@lib/data/kv.js'
+import { kv } from '@lib/storage/kv.js'
 import { config } from '@config'
 import { esDueno } from '@lib/whatsapp/owner.js'
 

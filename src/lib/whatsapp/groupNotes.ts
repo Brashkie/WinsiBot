@@ -5,7 +5,7 @@
 // setstock/stock, setreglas/reglas, setpromo/promo…), que eran todos el mismo
 // comando con otro nombre: guardar un texto y mostrarlo.
 
-import { enData, leerJson, guardarJson, esObjeto } from '@lib/data/jsonFile.js'
+import { enData, leerJson, guardarJson, esObjeto } from '@lib/storage/jsonFile.js'
 
 export const MAX_NOTAS = 50
 export const MAX_TEXTO = 3000

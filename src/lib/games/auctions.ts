@@ -4,7 +4,7 @@ import { getUserData, patchUserData, type OwnedDragon, type ItemInventory } from
 import { acreditar, cambiarSaldos } from '@core/economy.js'
 import { sendCritical } from '@lib/whatsapp/media_sender.js'
 import { pujaMinima, alargar, neto } from '@lib/games/auctionRules.js'
-import { enData, leerJson, guardarJson, esObjeto } from '@lib/data/jsonFile.js'
+import { enData, leerJson, guardarJson, esObjeto } from '@lib/storage/jsonFile.js'
 import { Despertador } from '@lib/util/wakeTimer.js'
 
 // Subastas: una a la vez por grupo, que vive en ese grupo.

@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import { existsSync, readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
-import { MapConTocados } from '../src/lib/data/touchedMap.ts'
+import { MapConTocados } from '../src/lib/storage/touchedMap.ts'
 
 describe('MapConTocados', () => {
   it('la primera vez devuelve todo, después solo lo que se pidió', () => {

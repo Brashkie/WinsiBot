@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from 'vitest'
 
 const guardado = new Map()
-vi.mock('@lib/data/kv.js', () => ({
+vi.mock('@lib/storage/kv.js', () => ({
   kv: { set: (k, v) => guardado.set(k, v), get: (k) => guardado.get(k), delete: (k) => guardado.delete(k) },
 }))
 vi.mock('@config', () => ({ config: { ownerJid: ['51911111111'] } }))

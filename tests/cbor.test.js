@@ -1,6 +1,6 @@
-// El CBOR propio (src/lib/data/cbor.ts), que reemplaza a cbor-x en auth/.
+// El CBOR propio (src/lib/storage/cbor.ts), que reemplaza a cbor-x en auth/.
 import { describe, expect, it } from 'vitest'
-import { decode, encode } from '../src/lib/data/cbor.ts'
+import { decode, encode } from '../src/lib/storage/cbor.ts'
 
 // Lo escribió cbor-x 1.6.4 con
 //   { a: Buffer [1,2], u: Uint8Array [3], n: 2**40, f: 1.5, neg: -300, s: 'ñ',

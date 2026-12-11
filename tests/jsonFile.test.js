@@ -1,4 +1,4 @@
-// El estado de los módulos en data/state.aof (src/lib/data/jsonFile.ts): lo que se
+// El estado de los módulos en data/state.aof (src/lib/storage/jsonFile.ts): lo que se
 // guarda vuelve igual, y un JSON suelto de antes de la 9.6 se lee sin tocarlo
 // y pasa al log en el primer guardado.
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
@@ -8,7 +8,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('@core/logger.js', () => ({ logger: { info: () => {}, warn: () => {}, error: () => {}, debug: () => {} } }))
 
-const { leerJson, guardarJson, esObjeto } = await import('../src/lib/data/jsonFile.ts')
+const { leerJson, guardarJson, esObjeto } = await import('../src/lib/storage/jsonFile.ts')
 const dir = mkdtempSync(join(tmpdir(), 'winsi-json-'))
 
 describe('estado', () => {

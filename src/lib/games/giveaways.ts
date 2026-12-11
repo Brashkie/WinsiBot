@@ -1,7 +1,7 @@
 import type { WASocket } from '@whiskeysockets/baileys'
 import { logger } from '@core/logger.js'
 import { safeSend } from '@lib/whatsapp/media_sender.js'
-import { enData, leerJson, guardarJson, esObjeto } from '@lib/data/jsonFile.js'
+import { enData, leerJson, guardarJson, esObjeto } from '@lib/storage/jsonFile.js'
 import { Despertador } from '@lib/util/wakeTimer.js'
 import { elegirGanadores } from '@lib/games/raffle.js'
 
